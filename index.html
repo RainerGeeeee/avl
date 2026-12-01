@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilder der Stabilisierung · Story-Werkzeug</title>
+<style>
+:root{
+  --paper:#f3f2ee; --paper2:#e9e8e3; --ink:#121212; --ink2:#4a4a4a; --ink3:#8a8a86; --line:#d6d5cf;
+  --blue:#2626d9; --blue2:#5b5bf0; --blueT:rgba(38,38,217,.08); --red:#e5304d; --white:#fff;
+  --f:"Century Gothic","Futura","Avenir Next","Avenir","Segoe UI",system-ui,sans-serif;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+::selection{background:var(--blue);color:#fff}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(243,242,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:28px;padding:14px 32px;max-width:1600px;margin:0 auto}
+.brand{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.brand b{font-size:19px;letter-spacing:-.01em;color:var(--blue);font-weight:700;white-space:nowrap}
+.brand span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-top:4px;white-space:nowrap}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs button{background:none;border:0;padding:9px 14px;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--ink2);border-radius:var(--r);position:relative}
+nav.tabs button:hover{background:var(--paper2)}
+nav.tabs button.on{color:var(--blue)}
+nav.tabs button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--blue)}
+.cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--blue);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.cnt:empty{display:none}
+.iconbtn{background:none;border:1px solid var(--line);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.iconbtn:hover{border-color:var(--ink);color:var(--ink)}
+.keydot{position:relative}
+.keydot::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--ink3);border:2px solid var(--paper)}
+.keydot.ok::after{background:#1fa463}
+
+/* ---------- search band ---------- */
+.search{max-width:1600px;margin:0 auto;padding:6px 32px 14px}
+.sbox{display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid var(--ink);border-radius:999px;padding:6px 8px 6px 22px;transition:box-shadow .2s}
+.sbox:focus-within{box-shadow:0 0 0 4px var(--blueT);border-color:var(--blue)}
+.sbox svg{flex:none;color:var(--ink3)}
+.sbox input{flex:1;border:0;outline:0;background:none;font-size:18px;padding:8px 0;min-width:0}
+.sbox input::placeholder{color:#a5a5a0}
+.mode{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+.mode.ai{color:var(--blue)}
+.go{border:0;background:var(--blue);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;font-size:14px;white-space:nowrap}
+.go:hover{background:#1b1bb8}
+.go:disabled{opacity:.5;cursor:wait}
+.clear{border:0;background:none;color:var(--ink3);font-size:22px;line-height:1;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chips .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-right:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.ex{border-style:dashed}
+.status{font-size:13px;color:var(--ink2);margin-top:8px;min-height:18px}
+.status b{color:var(--blue)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--blueT);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+main{max-width:1600px;margin:0 auto;padding:12px 32px 80px}
+@media print{
+  .top,.ribbon,.statusbar,.player,.toast,.tip,.scrim,.modal,.drawer,.ruler,.composer,.search{display:none!important}
+  html,body{background:#fff!important}
+  main{padding:0!important;max-width:none!important}
+  .canvas{background:none!important;padding:0!important;min-height:0!important}
+  .page{box-shadow:none!important;width:auto!important;min-height:0!important;padding:0!important;background-image:none!important}
+}
+/* ---------- Rede-Editor ---------- */
+body.ed .search{display:none}
+body.ed main{max-width:none;padding:0}
+#v-edit.on{display:block}
+.ribbon{position:sticky;top:var(--toph,66px);z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 24px;background:#fbfbf9;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.rgrp{display:flex;align-items:center;gap:2px;padding:0 8px;border-right:1px solid var(--line)}
+.rgrp:last-child{border-right:0}
+.rgrp.right{margin-left:auto;gap:8px;border-right:0}
+.rb{background:none;border:1px solid transparent;border-radius:var(--r);min-width:32px;height:32px;padding:0 9px;font-size:13.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rb:hover{background:var(--paper2);border-color:var(--line);color:var(--ink)}
+.rb.on{background:var(--blueT);color:var(--blue);border-color:rgba(38,38,217,.25)}
+.rb b,.rb i,.rb u{font-size:15px}
+.ribbon select{height:32px;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:0 8px;font-size:13px}
+.rbig{height:34px;border-radius:var(--r);padding:0 14px;font-weight:700;font-size:13.5px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);display:inline-flex;align-items:center;gap:7px}
+.rbig:hover{background:var(--blueT)}
+.rbig.solid{background:var(--blue);color:#fff}
+.rbig.solid:hover{background:#1d1db8}
+.rbig.voice{border-color:var(--red);background:var(--red);color:#fff}
+.rbig.voice:hover{background:#c9203b}
+.dd{position:relative}
+.ddm{display:none;position:absolute;top:38px;left:0;min-width:320px;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:6px;z-index:50}
+.ddm.on{display:block}
+.ddm button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:4px;font-size:13.5px}
+.ddm button:hover{background:var(--blueT)}
+.ddm button small{display:block;color:var(--ink3);font-size:11.5px;margin-top:2px}
+.ddm .sep{height:1px;background:var(--line);margin:5px 4px}
+.ddm .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);padding:8px 10px 4px}
+.canvas{background:#e2e1dc;min-height:calc(100vh - 140px);padding:34px 20px 140px;overflow:auto}
+.ruler{width:210mm;max-width:100%;margin:0 auto;height:18px;background:#fff repeating-linear-gradient(90deg,transparent 0 calc(1cm - 1px),#b9b8b2 calc(1cm - 1px) 1cm) 25mm 10px/calc(100% - 50mm) 8px no-repeat;border:1px solid #d0cfc9;border-bottom:0;position:relative}
+.ruler::before,.ruler::after{content:"";position:absolute;top:0;bottom:0;width:25mm;background:#eeede8}
+.ruler::before{left:0}.ruler::after{right:0}
+.page{width:210mm;max-width:100%;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 10px 40px rgba(0,0,0,.08);padding:22mm 25mm 25mm;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 calc(297mm - 2px),#e2e1dc calc(297mm - 2px) 297mm)}
+.edkick{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:6px}
+.edtitle{width:100%;border:0;outline:0;font-size:30px;font-weight:700;color:var(--blue);letter-spacing:-.01em;padding:0;margin:0 0 4px;background:none}
+.edmeta{font-size:12px;color:var(--ink3);letter-spacing:.04em;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.edbody{outline:0;font-size:17px;line-height:1.75;min-height:180mm;caret-color:var(--blue)}
+.edbody p{margin:0 0 14px}
+.edbody h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:28px 0 8px;font-weight:700}
+.edbody h3{font-size:19px;color:var(--blue);margin:22px 0 8px}
+.edbody .regie{font-size:13.5px;line-height:1.55;color:var(--ink2);background:var(--paper);border-left:3px solid var(--blue);padding:9px 13px;font-style:italic}
+.edbody ul,.edbody ol{margin:0 0 14px;padding-left:26px}
+.edbody:empty::before{content:"Hier schreiben, oder oben über „Laden“ eine generierte Rede übernehmen …";color:var(--ink3)}
+.statusbar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;gap:22px;align-items:center;padding:6px 24px;font-size:12px;color:#fff;background:var(--blue)}
+.statusbar .sp{margin-left:auto}
+.modal h3.sh{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin:26px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.view{display:none}
+.view.on{display:block;animation:fade .35s ease}
+#v-edit.on{animation:none}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(300px,1fr) minmax(420px,1.25fr);gap:40px;align-items:center;padding:24px 0 34px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.hero h1{font-size:clamp(34px,4.2vw,62px);line-height:1;margin:0 0 16px;color:var(--blue);letter-spacing:-.02em}
+.hero p{font-size:16px;line-height:1.55;color:var(--ink2);max-width:54ch;margin:0 0 18px}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rules li{display:flex;gap:12px;align-items:baseline;font-weight:600;font-size:15px}
+.rules li span{font-size:11px;color:var(--red);letter-spacing:.1em;font-weight:700;min-width:22px}
+.curve{width:100%;height:auto;overflow:visible}
+.curve .ph{font-size:10.5px;fill:var(--ink3);letter-spacing:.02em}
+.curve .here{font-size:22px;font-weight:700;fill:var(--ink)}
+.pulse{animation:pl 2.6s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pl{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.05;transform:scale(1.5)}}
+
+/* ---------- generator layout ---------- */
+.gen{display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:start}
+.secthead{display:flex;align-items:baseline;gap:14px;margin:6px 0 16px}
+.secthead h2{font-size:22px;margin:0;letter-spacing:-.01em}
+.secthead small{color:var(--ink3);font-size:13px}
+.grp{margin-bottom:36px}
+.grp h3{display:flex;gap:12px;align-items:baseline;font-size:15px;margin:0 0 4px}
+.grp h3 i{font-style:normal;color:var(--red);font-size:12px;letter-spacing:.1em}
+.grp .gd{color:var(--ink3);font-size:13px;margin:0 0 14px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{position:relative;background:var(--white);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;border:1px solid transparent}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px rgba(0,0,0,.35)}
+.card .ph{aspect-ratio:16/9;background:#ddd center 18%/cover;filter:grayscale(1) contrast(1.45) brightness(.92);position:relative}
+.card .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(255,255,255,.7))}
+.card .tag{position:absolute;top:10px;left:10px;z-index:2;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.9);padding:3px 7px;border-radius:2px;color:var(--ink2)}
+.card .tag.w{background:var(--red);color:#fff}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .sn{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.card .hd{font-size:16.5px;line-height:1.22;font-weight:700;color:var(--blue);letter-spacing:-.005em}
+.card .why{font-size:12.5px;line-height:1.4;color:var(--ink2);border-left:2px solid var(--blue);padding-left:8px;margin-top:2px}
+.card .meter{height:3px;background:var(--paper2);border-radius:2px;margin-top:auto;overflow:hidden}
+.card .meter i{display:block;height:100%;background:var(--blue)}
+.card .acts{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.card:hover .acts,.card .acts .on{opacity:1}
+.card:hover .acts{opacity:1}
+.mini{border:0;background:rgba(255,255,255,.95);border-radius:999px;height:28px;padding:0 10px;font-size:12px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mini.on{background:var(--blue);color:#fff;opacity:1}
+.card.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.card.dim{opacity:.35}
+.empty{padding:40px;text-align:center;color:var(--ink3);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* ---------- composer ---------- */
+.composer{position:sticky;top:178px;background:var(--white);border-radius:var(--r);padding:22px;border:1px solid var(--line);max-height:calc(100vh - 200px);overflow:auto}
+.composer h2{margin:0 0 4px;font-size:20px;color:var(--blue)}
+.composer .sub{font-size:13px;color:var(--ink3);margin:0 0 16px;line-height:1.45}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:none;border-radius:var(--r);padding:6px 10px;font-size:13px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fullbtn{display:block;width:100%;margin-top:8px;border:1.5px solid var(--blue);background:none;color:var(--blue);border-radius:var(--r);padding:9px;font-weight:700;font-size:13.5px}
+.fullbtn:hover{background:var(--blueT)}
+.fullbtn.on{background:var(--blue);color:#fff}
+.custom{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink2)}
+.custom input{width:72px;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;font-size:14px;background:var(--paper)}
+.custom em{font-style:normal;color:var(--ink3);margin-left:auto}
+.picked{display:flex;flex-direction:column;gap:6px}
+.pk{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:var(--r);padding:6px 8px;font-size:13px}
+.pk img{width:34px;height:34px;object-fit:cover;object-position:50% 20%;border-radius:50%;filter:grayscale(1) contrast(1.5)}
+.pk span{flex:1;line-height:1.25}
+.pk button{border:0;background:none;color:var(--ink3);font-size:18px}
+.pk.auto{opacity:.7}
+input.note{width:100%;height:38px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13.5px;background:var(--paper)}
+textarea.note{width:100%;min-height:60px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13.5px;resize:vertical;background:var(--paper)}
+.big{width:100%;border:0;background:var(--blue);color:#fff;border-radius:var(--r);padding:13px;font-weight:700;font-size:15px;letter-spacing:.01em}
+.big:hover{background:#1b1bb8}
+.big:disabled{opacity:.55;cursor:wait}
+.hint{font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.45}
+.out{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.out h4{margin:0 0 4px;font-size:18px;color:var(--ink)}
+.out .meta{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px}
+.speech{font-size:16px;line-height:1.65}
+.speech p{margin:0 0 12px}
+.speech h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:18px 0 6px}
+.regie{font-size:13px;color:var(--ink2);background:var(--paper);padding:10px 12px;border-radius:var(--r);margin:10px 0;line-height:1.45}
+.pruef{font-size:13px;color:var(--ink2);margin:8px 0 0;padding-left:18px;line-height:1.5}
+.pruef li::marker{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ghost{border:1px solid var(--line);background:none;border-radius:var(--r);padding:8px 12px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--ink)}
+.err{color:var(--red);font-size:13px;margin-top:10px;line-height:1.45}
+
+/* ---------- mind ---------- */
+.stage{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}
+.svgwrap{background:var(--white);border-radius:var(--r);border:1px solid var(--line);position:relative;overflow:hidden}
+.svgwrap svg{display:block;width:100%;height:auto;max-height:calc(100vh - 210px)}
+#mindSvg{height:calc(100vh - 210px);max-height:none;cursor:grab;touch-action:none}
+#mindSvg.drag{cursor:grabbing}
+.side{position:sticky;top:178px;max-height:calc(100vh - 200px);overflow:auto}
+.side h2{font-size:20px;margin:0 0 6px;color:var(--blue)}
+.side p{font-size:13px;color:var(--ink2);line-height:1.5;margin:0 0 14px}
+.legend{display:grid;gap:4px;margin-bottom:18px}
+.legend div{display:flex;gap:10px;align-items:center;font-size:13px}
+.legend i{display:inline-block;width:22px;text-align:right;font-style:normal;color:var(--ink3);font-size:11px}
+.hits{display:flex;flex-direction:column;gap:6px}
+.hit{display:flex;gap:10px;align-items:center;background:var(--white);border-radius:var(--r);padding:7px 9px;cursor:pointer;border:1px solid transparent}
+.hit:hover{border-color:var(--blue)}
+.hit img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.5)}
+.hit div{flex:1;min-width:0}
+.hit b{display:block;font-size:13.5px;color:var(--blue);line-height:1.2}
+.hit small{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hit em{font-style:normal;font-size:11px;font-weight:700;color:var(--blue)}
+.tip{position:fixed;pointer-events:none;z-index:80;background:var(--ink);color:#fff;padding:10px 12px;border-radius:var(--r);font-size:13px;max-width:280px;line-height:1.35;opacity:0;transition:opacity .12s}
+.tip b{display:block;color:#fff;margin-bottom:3px}
+.tip small{color:#bdbdbd}
+.dot{cursor:pointer;transition:opacity .3s}
+.dot .rim{transition:r .3s,stroke-width .3s}
+.dot.faded{opacity:.16}
+.dot:hover .rim{stroke:var(--red)}
+.zoomctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.zoomctl button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700}
+.toggles{position:absolute;left:14px;bottom:14px;display:flex;gap:6px}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(18,18,18,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(820px,100%);background:var(--paper);z-index:70;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:auto;box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+.drawer.on{transform:none}
+.dh{position:relative;min-height:420px;background:#ccc center 20%/cover;filter:grayscale(1) contrast(1.3) brightness(.95)}
+.dh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(243,242,238,.15) 0%,rgba(243,242,238,.35) 45%,var(--paper) 100%)}
+.dh-in{position:absolute;left:44px;right:44px;bottom:22px;z-index:2}
+.dh-in h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05;color:var(--blue);margin:0;letter-spacing:-.015em;filter:none}
+.dclose{position:sticky;top:14px;float:right;margin:14px 14px 0 0;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.db{padding:6px 44px 60px}
+.kick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.kick span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px;border-radius:2px;color:var(--ink2)}
+.kick span.b{border-color:var(--blue);color:var(--blue)}
+.kick span.w{border-color:var(--red);color:var(--red)}
+.teaser{font-size:17px;line-height:1.55;font-weight:600;color:var(--blue);margin:0 0 26px}
+.box{background:var(--white);border-radius:var(--r);padding:22px 24px;margin-bottom:18px}
+.box h5{margin:0 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);display:flex;justify-content:space-between;align-items:center}
+.box p{margin:0 0 10px;font-size:15px;line-height:1.65}
+.box.rede{border-left:3px solid var(--blue)}
+.box.rede p{font-size:17px;line-height:1.7}
+.box.vor{border-left:3px solid var(--red)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.src{font-size:12px;color:var(--ink3);line-height:1.5;margin-top:8px}
+.pairs{display:flex;flex-wrap:wrap;gap:8px}
+.pairs button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--white);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px}
+.pairs img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.5)}
+.dnav{display:flex;justify-content:space-between;margin-top:26px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;pointer-events:none;width:min(560px,94vw);background:var(--paper);z-index:90;border-radius:6px;padding:28px;transition:all .25s;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal h2{margin:0 0 6px;color:var(--blue)}
+.modal p{font-size:13.5px;color:var(--ink2);line-height:1.5}
+.modal input,.modal select{width:100%;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:#fff;font-size:14px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:all .25s;z-index:100;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1180px){
+  .gen,.stage{grid-template-columns:1fr}
+  .composer,.side{position:static;max-height:none}
+  .hero{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .bar{flex-wrap:wrap;gap:10px;padding:12px 16px}
+  nav.tabs{margin-left:0;width:100%;overflow:auto}
+  .search,main{padding-left:16px;padding-right:16px}
+  .two{grid-template-columns:1fr}
+  .db{padding:6px 20px 40px}.dh-in{left:20px;right:20px}
+  .mi{grid-template-columns:1fr}.mi img{width:100%}
+  .mode{display:none}
+}
+@media print{
+  .top,.composer,.mi .ord,.row,nav{display:none!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bar">
+    <div class="brand"><b>Bilder der Stabilisierung</b><span>AVL · Story-Werkzeug zur Führungskräfte-Rede</span></div>
+    <nav class="tabs" id="tabs">
+      <button data-v="gen" class="on">Generator</button>
+      <button data-v="mind">Mindmap</button>
+      <button data-v="edit">Rede-Editor</button>
+    </nav>
+    <button class="iconbtn keydot" id="setBtn" title="Einstellungen (KI-Schlüssel)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+  <div class="search">
+    <form class="sbox" id="sform" autocomplete="off">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="Was soll die Geschichte leisten? z.B. „ehrlich sagen, dass es noch nicht vorbei ist“">
+      <button type="button" class="clear" id="qclear" title="Suche leeren" hidden>×</button>
+      <span class="mode" id="mode">Stichwortsuche</span>
+      <button class="go" id="goBtn">Suchen</button>
+    </form>
+    <div class="chips" id="exChips"></div>
+    <div class="chips" id="msgChips"></div>
+    <div class="status" id="status"></div>
+  </div>
+</header>
+
+<main>
+  <!-- GENERATOR -->
+  <section class="view on" id="v-gen">
+    <div class="hero" id="hero">
+      <div>
+        <h1>Wir sind hier.</h1>
+        <p>Mitten im Tal der Veränderung. Die Rede sendet ein Signal der Stabilisierung, keine Vision. Diese 40 Geschichten sind von der Geschäftsführung freigegeben und für die Rede vorformuliert. Suchen Sie nach dem, was ein Moment der Rede leisten soll, und lassen Sie daraus einen sprechbaren Baustein formulieren.</p>
+        <ul class="rules">
+          <li><span>01</span>Benennen, was ist.</li>
+          <li><span>02</span>Zeigen, was gesichert ist.</li>
+          <li><span>03</span>Nichts versprechen, was noch nicht trägt.</li>
+        </ul>
+      </div>
+      <svg class="curve" viewBox="0 0 640 230" aria-label="Veränderungskurve">
+        <path d="M14 78 C 60 52, 92 50, 128 78 S 168 150, 196 142 S 236 102, 262 112 S 300 196, 336 198 S 392 168, 430 128 S 520 52, 626 34" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+        <g class="ph">
+          <text x="40" y="44">Vorahnung</text>
+          <text x="150" y="172">Schock</text>
+          <text x="236" y="94">Abwehr</text>
+          <text x="452" y="150">Neugier</text>
+          <text x="540" y="30">Integration</text>
+        </g>
+        <circle cx="336" cy="198" r="26" fill="var(--blue2)" class="pulse"/>
+        <circle cx="336" cy="198" r="11" fill="var(--blue)"/>
+        <text x="360" y="222" class="here">Wir sind hier.</text>
+        <text x="336" y="160" class="ph" text-anchor="middle">Tal der Tränen</text>
+      </svg>
+    </div>
+    <div class="gen">
+      <div id="gridWrap"></div>
+      <aside class="composer" id="composer"></aside>
+    </div>
+  </section>
+
+  <!-- MIND -->
+  <section class="view" id="v-mind">
+    <div class="stage">
+      <div class="svgwrap">
+        <svg id="mindSvg" viewBox="-780 -700 1560 1400"></svg>
+        <div class="toggles"><button class="chip on" id="linkTgl">Querverbindungen</button></div>
+        <div class="zoomctl"><button id="zin">+</button><button id="zout">−</button><button id="zreset" title="Zurücksetzen" style="font-size:13px">⟲</button></div>
+      </div>
+      <aside class="side" id="mindSide"></aside>
+    </div>
+  </section>
+
+
+  <!-- REDE-EDITOR -->
+  <section class="view" id="v-edit">
+    <div class="ribbon" id="ribbon">
+      <div class="rgrp">
+        <div class="dd"><button class="rb" id="edLoadBtn" title="Rede laden">📂 Laden ▾</button><div class="ddm" id="edLoadMenu"></div></div>
+      </div>
+      <div class="rgrp">
+        <button class="rb" data-cmd="undo" title="Rückgängig (⌘Z)">↶</button>
+        <button class="rb" data-cmd="redo" title="Wiederholen (⇧⌘Z)">↷</button>
+      </div>
+      <div class="rgrp">
+        <select id="edStyle" title="Formatvorlage"><option value="p">Standard</option><option value="h2">Abschnitt</option><option value="h3">Zwischentitel</option><option value="regie">Vortragshinweis</option></select>
+        <select id="edSize" title="Schriftgröße"><option value="">Größe</option><option value="2">Klein</option><option value="3">Normal</option><option value="5">Groß</option><option value="6">Sehr groß</option></select>
+      </div>
+      <div class="rgrp">
+        <button class="rb" data-cmd="bold" title="Fett (⌘B)"><b>F</b></button>
+        <button class="rb" data-cmd="italic" title="Kursiv (⌘I)"><i>K</i></button>
+        <button class="rb" data-cmd="underline" title="Unterstrichen (⌘U)"><u>U</u></button>
+        <button class="rb" data-cmd="hilite" title="Betonung markieren"><span style="background:#fff2a8;padding:0 4px">ab</span></button>
+        <button class="rb" data-cmd="removeFormat" title="Formatierung entfernen">⌫</button>
+      </div>
+      <div class="rgrp">
+        <button class="rb" data-cmd="justifyLeft" title="Linksbündig">≡</button>
+        <button class="rb" data-cmd="justifyCenter" title="Zentriert">☰</button>
+        <button class="rb" data-cmd="insertUnorderedList" title="Aufzählung">• –</button>
+        <button class="rb" data-cmd="insertOrderedList" title="Nummerierung">1.</button>
+      </div>
+      <div class="rgrp">
+        <button class="rb" data-ins=" / " title="Kurze Pause (wird beim Vorlesen als Pause gesprochen)">Pause /</button>
+        <button class="rb" data-ins=" // " title="Lange Pause">Lange Pause //</button>
+      </div>
+      <div class="rgrp right">
+        <button class="rbig" id="edDoc" title="Als Word-Dokument herunterladen">Word</button>
+        <button class="rbig solid" id="edPdf">PDF herunterladen</button>
+      </div>
+    </div>
+    <div class="canvas" id="edCanvas">
+      <div class="ruler"></div>
+      <div class="page">
+        <div class="edkick">Redemanuskript · AVL Führungskräfte-Rede</div>
+        <input class="edtitle" id="edTitle" placeholder="Titel der Rede" autocomplete="off">
+        <div class="edmeta" id="edMeta"></div>
+        <div class="edbody" id="edBody" contenteditable="true" spellcheck="true" lang="de-AT"></div>
+      </div>
+    </div>
+    <div class="statusbar"><span id="edStat">0 Wörter</span><span id="edTime"></span><span id="edSaved"></span><span class="sp">Deutsch (Österreich)</span></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<article class="drawer" id="drawer"></article>
+
+<div class="modal" id="setModal" role="dialog" aria-modal="true">
+  <h2>KI-Einstellungen</h2>
+  <p>Wählen Sie, welcher Anbieter was übernimmt. Alle Schlüssel bleiben <b>nur in diesem Browser</b> (localStorage) und gehen nur direkt an den jeweiligen Anbieter. Ohne Schlüssel funktionieren Stichwortsuche, Mindmap, die vorformulierten Redefassungen, Rede-Editor und PDF trotzdem.</p>
+  <h3 class="sh" style="border-top:0;padding-top:4px;margin-top:14px">1 · Schlüssel</h3>
+  <div class="keyrow"><label>OpenAI</label><input id="kOpenai" type="password" placeholder="sk-…" autocomplete="off"><button class="ghost" data-ktest="openai">Testen</button><small id="kmOpenai"></small></div>
+  <div class="keyrow"><label>Google</label><input id="kGoogle" type="password" placeholder="AIza… (Gemini / Google Cloud)" autocomplete="off"><button class="ghost" data-ktest="google">Testen</button><small id="kmGoogle"></small></div>
+  <h3 class="sh">2 · Wer macht was</h3>
+  <div class="rolerow"><label>Texte schreiben<small>Generator, ganze Rede</small></label><select id="pGen"><option value="openai">OpenAI</option><option value="google">Google Gemini</option></select><select id="mGen"></select></div>
+  <div class="rolerow"><label>Suche<small>Geschichten finden und bewerten</small></label><select id="pRank"><option value="openai">OpenAI</option><option value="google">Google Gemini</option></select><select id="mRank"></select></div>
+  <div class="row" style="margin-top:18px">
+    <button class="big" id="keySave" style="width:auto;padding:10px 18px">Speichern</button>
+    <button class="ghost" id="setClose" style="margin-left:auto">Schließen</button>
+  </div>
+  <div class="hint" id="keyMsg"></div>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+"use strict";
+const D = window.AVL_DATA;
+const ST = D.stories;
+const BY = Object.fromEntries(ST.map(s => [s.id, s]));
+const MSG = Object.fromEntries(D.messages.map(m => [m.id, m]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const paras = t => esc(t).split(/\n\s*\n|\n/).filter(Boolean).map(p => `<p>${p}</p>`).join("");
+const secs = t => Math.round(String(t).split(/\s+/).length / 130 * 60);
+const fmtSec = s => s < 60 ? `≈ ${s} Sek.` : `≈ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} Min.`;
+
+/* Pairs that work well together in one speech */
+const PAIRS = [["hoover","notredame"],["hoover","damagecontrol"],["lehrgeruest","notredame"],["einschwing","mandela"],["einschwing","churchill"],["mulally","feynman"],["mulally","eisenhower"],["havel","bezos"],["queen","bezos"],["stockdale","churchill"],["stockdale","chamberlain"],["keepcalm","roosevelt"],["keepcalm","merkel"],["wittgenstein","florenz"],["wittgenstein","feynman"],["ise","hinterhof"],["hinterhof","starbucks"],["nadella","nietzsche"],["nadella","hinterhof"],["basislager","reaktionsholz"],["sully","endurance"],["lauda","sully"],["draghi","chamberlain"],["winchester","eisenhower"],["diamant","shinbashira"],["homoeostase","shinbashira"],["seiltaenzer","damagecontrol"],["planck","lincoln"],["venzone","ise"],["pyrenaeen","endurance"],["merkel","feynman"],["roosevelt","mandela"],["lehrgeruest","basislager"],["florenz","einschwing"]];
+const PARTNER = {};
+PAIRS.forEach(([a,b]) => { (PARTNER[a] ||= []).push(b); (PARTNER[b] ||= []).push(a); });
+
+/* ---------------- state ---------------- */
+const LS = k => { try { return JSON.parse(localStorage.getItem("avlst_"+k)); } catch { return null; } };
+const SS = (k,v) => { try { localStorage.setItem("avlst_"+k, JSON.stringify(v)); } catch {} };
+const state = {
+  view: "gen", q: "", scores: null, reasons: {}, ai: false, busy: false,
+  msg: new Set(), sel: [],
+  opt: { fn: "Einstieg", len: 60, ton: "sachlich" }, note: "", style: LS("style") || "", out: LS("out"), genBusy: false, genErr: "",
+  links: true,
+};
+const key = () => aiOn("gen");
+const rkey = () => aiOn("rank");
+
+/* ---------------- local search ---------------- */
+const fold = s => String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9\s]/g," ");
+const STOP = new Set(fold("der die das den dem des ein eine einer eines einem einen und oder aber auch nicht noch schon wie was wer wo wir ihr sie es ist sind war sein mit von zu zum zur im in am an auf aus bei fuer ueber unter nach vor so dass als wenn dann man ich du mich mir uns unser unsere sich soll sollen will wollen kann koennen muss muessen etwa eher sehr mehr viel wenig geschichte geschichten story stories rede bild bilder etwas jemand alle immer gut ganz einfach mal heute").split(/\s+/).filter(Boolean));
+const CONCEPTS = [
+  [1, "reihenfolg zuerst erst sicher stabilisier fundament vorausset gleichzeitig ueberford schritt vorbereit grundlag absicher restruktur massnahm"],
+  [2, "ehrlich wahr wahrheit transparen offen benenn schmerz schwer luege schoenred beschoenig klartext unbequem fehler rot problem krise ernst kuendig abbau schlimm"],
+  [3, "zwischenstand steuerbar kurs griff fortschritt einordn stehen strecke erklaer beruhig vertrauen zusage versprech signal orientier richtung plan kontroll"],
+  [4, "kern koenn substanz daseinsberecht warum wozu herkunft staerk kompetenz handwerk identitaet stolz zukunft wert sinn purpose zusammenhalt team verbind wurzel graz gruend"],
+  [5, "verantwort schuld entscheid mut dank wuerdig anerkenn unsichtbar fuehrung haltung leader respekt ziel aufgeb loyal"],
+  [6, "geduld zeit warten lang rueckzug pause schuetz zeigen widerstand veraender dauer langsam muede erschoepf durchhalt jahre"],
+];
+const WARN = "warn falsch parole beschwicht gegenbeispiel fehler vermeid nicht sagen tabu";
+function localSearch(q){
+  const toks = fold(q).split(/\s+/).filter(t => t.length > 2 && !STOP.has(t));
+  if (!toks.length) return null;
+  const sc = {};
+  for (const s of ST){
+    const F = [[fold(s.short+" "+s.head),3],[fold(s.kw+" "+s.tags.join(" ")),2.2],[fold(s.einsatz+" "+s.teaser),1.2],[fold(s.avl),1],[fold(s.rede+" "+s.hintergrund),.45]];
+    let v = 0;
+    for (const t of toks){
+      const stem = t.slice(0, Math.max(4, Math.min(t.length, 6)));
+      for (const [txt, w] of F){
+        const hits = txt.split(stem).length - 1;
+        if (hits) v += w * Math.min(hits, 3) * (t.length >= 6 ? 1.15 : 1);
+      }
+      for (const [m, words] of CONCEPTS){
+        if (words.split(" ").some(w => stem.startsWith(w.slice(0,5)) || w.startsWith(stem.slice(0,5)))) v += (s.msg === m ? 2.4 : 0);
+      }
+      if (WARN.split(" ").some(w => stem.startsWith(w.slice(0,5))) && s.use === "warnung") v += 3;
+      if (/avl|pruefst|motor|ingen|oesterr|graz|wien|auto/.test(stem) && s.ring <= 2) v += s.ring === 1 ? 2 : .8;
+    }
+    sc[s.id] = v;
+  }
+  const max = Math.max(...Object.values(sc));
+  if (max <= 0) return {};
+  for (const k in sc) sc[k] = sc[k] / max;
+  return sc;
+}
+const THRESH = .34;
+const isHit = id => !state.scores || (state.scores[id] ?? 0) >= THRESH;
+const passMsg = s => !state.msg.size || state.msg.has(s.msg);
+const ranked = () => ST.filter(s => passMsg(s) && isHit(s.id)).sort((a,b) => (state.scores?.[b.id] ?? 0) - (state.scores?.[a.id] ?? 0));
+
+/* ---------------- OpenAI ---------------- */
+/* ---------- providers ---------- */
+const P = { get: (k, d) => localStorage.getItem("avlst_" + k) || d, set: (k, v) => v ? localStorage.setItem("avlst_" + k, v) : localStorage.removeItem("avlst_" + k) };
+const KEYS = { openai: () => P.get("key", ""), google: () => P.get("gkey", "") };
+const prov = role => P.get("p" + role, "openai");
+const aiOn = role => !!KEYS[prov(role)]();
+const gVer = m => { const x = /gemini-(\d+(?:\.\d+)?)/.exec(m); return x ? +x[1] : 0; };
+function textModels(p, role){
+  if (p === "openai") return (role === "gen" ? ["gpt-5.5","gpt-5.4","gpt-5.2","gpt-5.1","gpt-5"] : ["gpt-5.4-mini","gpt-5-mini","gpt-5.4-nano","gpt-4.1-mini"]).map(m => [m, m]);
+  const g = (LS("gmodels") || []).filter(m => /^gemini/.test(m) && !/tts|image|embed|live|audio|native|computer|robotics|thinking-exp|learnlm/.test(m));
+  const list = g.length ? g : ["gemini-2.5-pro","gemini-2.5-flash","gemini-2.5-flash-lite"];
+  const score = m => gVer(m) * 10 + (role === "gen" ? (/pro/.test(m) ? 3 : /flash(?!-lite)/.test(m) ? 1 : 0) : (/flash-lite/.test(m) ? 1.5 : /flash/.test(m) ? 3 : /pro/.test(m) ? 1 : 0)) - (/preview|exp/.test(m) ? .5 : 0) - (/\d{3,}/.test(m.replace(/gemini-\d+(\.\d+)?/, "")) ? .3 : 0);
+  return [...new Set(list)].sort((a, b) => score(b) - score(a)).map(m => [m, m]);
+}
+const modelOf = role => { const p = prov(role); return P.get(`m${role}_${p}`, p === "openai" ? P.get(role === "gen" ? "mgen" : "mrank", textModels(p, role)[0][0]) : textModels(p, role)[0][0]); };
+const models = () => ({ gen: modelOf("gen"), rank: modelOf("rank") });
+async function oai(model, messages, maxTok){
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + KEYS.openai() },
+    body: JSON.stringify({ model, messages, response_format: { type: "json_object" }, reasoning_effort: "low", max_completion_tokens: maxTok })
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j?.error?.message || ("HTTP " + res.status));
+  const c = j.choices?.[0]?.message?.content;
+  if (!c) throw new Error("Leere Antwort des Modells (evtl. Token-Limit).");
+  return JSON.parse(c);
+}
+async function gfetch(url, body, k = KEYS.google()){
+  const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": k }, body: JSON.stringify(body) } : { headers: { "x-goog-api-key": k } });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j?.error?.message || ("HTTP " + res.status));
+  return j;
+}
+async function gem(model, messages, maxTok){
+  const sys = messages.filter(m => m.role === "system").map(m => m.content).join("\n\n");
+  const contents = messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  const body = { contents, generationConfig: { responseMimeType: "application/json", maxOutputTokens: Math.min(65536, maxTok + 8000) } };
+  if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+  const j = await gfetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, body);
+  const c = j.candidates?.[0];
+  const txt = (c?.content?.parts || []).filter(x => !x.thought && x.text).map(x => x.text).join("").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  if (!txt) throw new Error(c?.finishReason === "MAX_TOKENS" ? "Antwort zu lang (Token-Limit)." : "Leere Antwort von Gemini" + (c?.finishReason ? " (" + c.finishReason + ")" : "") + ".");
+  return JSON.parse(txt);
+}
+const llm = (role, messages, maxTok) => prov(role) === "google" ? gem(modelOf(role), messages, maxTok) : oai(modelOf(role), messages, maxTok);
+const CONTEXT = `KONTEXT (öffentlich bekannte Lage, Stand Ende 2026):
+AVL List GmbH, Graz, gegründet 1948 von Hans List, familiengeführt, weltweit rund 12.000 Mitarbeitende, größter unabhängiger Antriebsentwickler Europas (Engineering, Simulation, Prüf- und Messtechnik).
+Seit Sommer 2025 Restrukturierung mit mehreren Abbauwellen am Standort Graz (Größenordnung insgesamt fast 1.000 Stellen). Umsatz 2025 rund 1,83 Mrd. Euro, knapp 10 % unter Vorjahr. Ursachen: Flaute und Investitionszurückhaltung der europäischen Autoindustrie, Überkapazitäten, Simulation ersetzt teils physische Tests.
+Ende Mai 2026 hat Helmut List nach 47 Jahren die Geschäftsführung an einen neuen CEO übergeben und ist Aufsichtsratsvorsitzender. Die Restrukturierung ist nicht abgeschlossen.
+REDESITUATION: Der CEO spricht vor mehreren hundert Führungskräften, mitten in der Restrukturierungskrise. Die Organisation steht im "Tal der Tränen" der Veränderungskurve ("Wir sind hier."). Ziel ist ein Signal der Stabilisierung. Ausdrücklich KEINE Vision.`;
+const RULES = `REGELN FÜR JEDEN TEXT:
+- Keine Vision, kein Zukunftsbild, keine Strategieankündigung, keine neue Positionierung.
+- Kein Triumph, keine Entwarnung ("Wir sind zurück", "das Schlimmste ist vorbei"), keine Terminversprechen, keine Appelle zur Ruhe von oben.
+- Ton: sachlich, ruhig, ehrlich, ingenieurhaft genau, respektvoll gegenüber den Betroffenen; leise Untertreibung erlaubt.
+- Österreichisches Deutsch (z.B. "Jänner"). Sprechsprache: kurze Sätze, gut vorlesbar. Keine Aufzählungszeichen, keine Gedankenstriche, keine Emojis.
+- Fakten ausschließlich aus dem mitgelieferten Material. Keine erfundenen Zahlen, Zitate, Namen oder Details.
+- Der KONTEXT ist nur Hintergrund für dich: Nenne KEINE AVL-Zahlen (Stellenabbau, Umsatz, Mitarbeiterzahlen, Daten) und keine Namen aus dem Kontext im Redetext, außer die Vorgabe des Redners verlangt es ausdrücklich. Die Lage wird mit Haltung benannt, nicht mit Kennzahlen.
+- Fremdsprachige Zitate dürfen im Original bleiben, wenn sie im Material so stehen.
+- Die Brücke zu AVL bleibt bei Haltung und Gegenwart, nie bei Zukunftsversprechen.
+- Ich- bzw. Wir-Form des CEO.`;
+
+async function aiSearch(q){
+  const cat = ST.map(s => `${s.id} | ${s.short} | ${s.head} | Botschaft: ${MSG[s.msg].name} | ${s.tags.join(", ")} | Einsatz: ${s.einsatz} | ${s.avl.slice(0,220)}${s.use==="warnung"?" | GEGENBEISPIEL":""}`).join("\n");
+  const r = await llm("rank", [
+    { role: "system", content: `Du hilfst einem CEO, für eine Rede passende Geschichten aus einer festen Sammlung zu finden.\n${CONTEXT}\nBewerte jede Geschichte danach, wie gut sie die Suchanfrage in dieser Redesituation erfüllt (0 bis 100). Antworte als JSON: {"treffer":[{"id":"...","score":0-100,"warum":"ein Satz, max. 20 Wörter, deutsch, konkret zur Anfrage"}]}. Nur Geschichten mit score >= 35, höchstens 12, absteigend sortiert. Nutze nur IDs aus dem Katalog.` },
+    { role: "user", content: `SUCHANFRAGE: ${q}\n\nKATALOG (id | Kurzname | Kernsatz | Botschaft | Tags | Einsatz | Bezug AVL):\n${cat}` }
+  ], 3500);
+  const sc = {}, why = {};
+  for (const t of (r.treffer || [])) if (BY[t.id]) { sc[t.id] = Math.max(0, Math.min(100, +t.score || 0)) / 100; why[t.id] = t.warum || ""; }
+  return { sc, why };
+}
+
+const WPM = 130;
+/* CEO-Ton: Sprechstil von Lukas Walter, abgeleitet aus dem Interview „Solange ich an dieses Konzept glaube, kann man mir viel zumuten“ (INDUSTRIEMAGAZIN, 3.11.2026) */
+const CEO_TON = `im persönlichen Sprechstil des CEO (abgeleitet aus seinem Interview). Übernimm NUR die Art zu sprechen, KEINE Inhalte, Zahlen, Märkte oder Zukunftsthemen aus dem Interview:
+- Nüchtern, ruhig, ingenieurhaft-sachlich. Mittellange, klar gebaute Sätze, überwiegend in der Wir-Form. „Ich“ nur für Überzeugung, Verantwortung und eigene Erfahrung.
+- Schmerz direkt und knapp anerkennen, ohne auszuweichen, z.B. „Ja, leider …“, „Das war für alle Beteiligten schmerzhaft.“, „Ich verstehe, dass die Unsicherheit groß ist.“
+- Keine Entwarnung und keine Zusage, die man nicht seriös vertreten kann, und das offen aussprechen, z.B. „Ich werde Ihnen heute keine Entwarnung geben, die ich nicht seriös vertreten kann.“
+- Differenzieren statt pauschalisieren: „Das Bild ist differenziert.“, „Das muss man im Kontext sehen.“, „Es gibt Bereiche, die gut laufen, und gleichzeitig Bereiche, in denen …“.
+- Struktur hörbar machen: „Erstens … Zweitens … Drittens …“; kurze Standortsätze wie „Wir sind auf diesem Weg unterwegs.“
+- Vokabular aus Technik und Organisation, aber verständlich: Verantwortung von Anfang bis Ende, Ebenen herausnehmen, Silos aufbrechen, Kapazitäten an der Nachfrage ausrichten, schneller entscheiden, prüfen und validieren.
+- Höchstens ein kurzer persönlicher Beleg aus der eigenen Ingenieurserfahrung (er hat selbst als Thermodynamik-Ingenieur gearbeitet), keine ausgeschmückten Anekdoten.
+- Überzeugung in kurzen, sich wiederholenden Sätzen, z.B. „Ich glaube an diese Firma. Ich glaube an das, was wir hier können.“
+- Kein Pathos, keine Superlative, kein Marketing-Deutsch. Trockener Humor höchstens an einer Stelle, nie flapsig.
+- KEINE Wald-, Holz- oder „Auslichten“-Bilder (sein Hobby, aber im Zusammenhang mit Personalabbau verletzend).
+- Die Beispielsätze zeigen nur die Haltung: nicht wörtlich übernehmen und nicht alle Merkmale in einem Text unterbringen. Lieber zwei, drei Merkmale natürlich einsetzen.`;
+const wc = t => String(t || "").trim().split(/\s+/).filter(Boolean).length;
+const outText = b => b.teile ? b.teile.map(t => t.text).join(" ") : (b.text || "");
+const DEFAULT_FULL = ["einschwing", "hoover", "mulally", "mandela", "hinterhof"];
+async function aiWrite(ids, onStep){
+  const o = state.opt;
+  const full = o.fn === "Ganze Rede", meta = o.fn === "Meta-Story";
+  const target = Math.max(40, Math.round(o.len / 60 * WPM));
+  const mk = ask => {
+  const pw = f => Math.round(ask * f) + " Wörter";
+  const mat = ids.map(id => { const s = BY[id]; return `### ${s.id}: ${s.short}\nKERNSATZ: ${s.head}\nKURZFASSUNG (freigegeben): ${s.teaser}\nHINTERGRUND: ${s.hintergrund}\nBEZUG AVL: ${s.avl}\nVORFORMULIERTE REDEFASSUNG: ${s.rede}\nVORSICHT: ${s.vorsicht || "-"}\nQUELLE: ${s.quelle}${s.use==="warnung"?"\nACHTUNG: Gegenbeispiel, als Warnung erzählen.":""}`; }).join("\n\n");
+  const fnTxt = {
+    "Einstieg": "Redeeinstieg: holt den Saal ab, benennt die Lage, führt zur Haltung der Rede.",
+    "Übergang": "Übergang im Mittelteil: verbindet das Vorige mit dem nächsten Punkt der Rede, macht eine Haltung verständlich.",
+    "Schluss": "Redeschluss: ruhiger, glaubwürdiger Schlusspunkt ohne Vision und ohne Pathos, endet mit einer klaren Haltung für die Gegenwart.",
+    "Meta-Story": "Meta-Story: ein durchgehender Bogen in vier Teilen: (1) Das größere Bild der Veränderung, das entlastet, (2) Wo wir stehen: 'Wir sind hier', ehrlich, (3) Was jetzt gilt: Stabilisierung, Reihenfolge, Haltung, (4) Was wir jetzt tun: konkretes Handeln im Heute. KEIN Visionsteil.",
+    "Ganze Rede": `Die VOLLSTÄNDIGE Rede, Wort für Wort genau so, wie der CEO sie vorträgt. Beginnt mit einer Anrede an die Führungskräfte (z.B. "Liebe Kolleginnen und Kollegen"), endet mit einem ruhigen Schlusssatz und Dank. Gliederung mit Wortbudget: Einstieg (${pw(.12)}), Wo wir stehen: "Wir sind hier" (${pw(.2)}), Was jetzt gilt, erzählt mit den Geschichten aus dem Material (${pw(.43)}), Was wir jetzt tun: Handeln im Heute (${pw(.15)}), Schluss (${pw(.1)}). Verwende ALLE Geschichten aus dem Material in sinnvoller Reihenfolge, mit natürlichen Übergängen. KEIN Visionsteil, keine Strategieankündigung.`
+  }[o.fn];
+  const tonTxt = { "sachlich": "sachlich und nüchtern, wie eine Erklärung", "persönlich": "persönlich und nahbar, mit einem Satz echter eigener Betroffenheit", "Augenzwinkern": "trocken, mit einem leisen Augenzwinkern, nie flapsig", "ceo": CEO_TON }[o.ton] + (state.style ? `.\nZUSÄTZLICHER STIL (Vorgabe des Redners; hat Vorrang vor dem Ton, nicht vor den Regeln): ${state.style}` : "");
+  const fmtT = fmtSec(o.len).replace("≈ ", "");
+  const format = full
+    ? '"teile":[{"ueberschrift":"Einstieg","text":"..."},{"ueberschrift":"Wo wir stehen","text":"..."},{"ueberschrift":"Was jetzt gilt","text":"..."},{"ueberschrift":"Was wir jetzt tun","text":"..."},{"ueberschrift":"Schluss","text":"..."}],'
+    : meta ? '"teile":[{"ueberschrift":"Das größere Bild","text":"..."},{"ueberschrift":"Wo wir stehen","text":"..."},{"ueberschrift":"Was jetzt gilt","text":"..."},{"ueberschrift":"Was wir jetzt tun","text":"..."}],'
+    : '"text":"Redetext, Absätze mit \\n\\n",';
+  const user = `AUFTRAG: ${full ? "Schreibe die komplette Rede." : "Schreibe einen sprechbaren Redebaustein."}
+FUNKTION: ${fnTxt}
+ANLASS/SUCHE: ${state.q || "(keine)"}
+LÄNGE: GENAU ${ask} Wörter Redetext. Die Länge ist eine harte Vorgabe, Abweichung höchstens 3 %. Zähle mit.
+TON: ${tonTxt}.
+${state.note ? "ZUSÄTZLICHE VORGABE DES REDNERS (einbauen, aber nichts dazu erfinden): " + state.note + "\n" : ""}
+MATERIAL (nur daraus Fakten verwenden):
+${mat}
+
+Antworte als JSON:
+{"titel":"kurzer Arbeitstitel",${format}"regie":"ein bis zwei Sätze Vortragshinweis (Pausen, Betonung)","pruefhinweise":["nur inhaltliche Fakten oder Zitate, die vor der Rede geprüft werden müssen; nichts über Länge oder Wortzahl"]}`;
+  return user; };
+  const maxTok = full ? Math.min(32000, 8000 + target * 7) : 9000;
+  const tol = Math.max(.04, 6 / target);
+  const sys = { role: "system", content: `Du bist Redenschreiber für den CEO eines österreichischen Technologieunternehmens.\n${CONTEXT}\n${RULES}` };
+  // Models overshoot word counts consistently: start slightly low, then recalibrate and rewrite.
+  let ask = Math.round(target * (full ? .87 : meta ? .93 : 1));
+  let best = null, bestErr = Infinity;
+  for (let attempt = 0; attempt < 4; attempt++){
+    onStep?.(attempt === 0 ? (full ? "Schreibt die ganze Rede …" : "Formuliert …") : `Länge ${best.words} statt ${target} Wörter, schreibt neu (${attempt}/3) …`);
+    const r = await llm("gen", [sys, { role: "user", content: mk(ask) }], maxTok);
+    const n = wc(outText(r)), err = Math.abs(n - target) / target;
+    if (Array.isArray(r.pruefhinweise)) r.pruefhinweise = r.pruefhinweise.filter(x => !/Wörter|Wortzahl|Länge|Toleranz/i.test(x));
+    if (err < bestErr){ best = { ...r, words: n, target }; bestErr = err; }
+    if (err <= tol) break;
+    ask = Math.max(30, Math.round(ask * target / Math.max(n, 1)));
+  }
+  return best;
+}
+
+/* ---------------- search flow ---------------- */
+let searchSeq = 0;
+async function runSearch(q){
+  state.q = q.trim();
+  $("#qclear").hidden = !state.q;
+  state.reasons = {}; state.ai = false;
+  state.scores = state.q ? localSearch(state.q) : null;
+  if (state.q && state.scores) state.sel = [];
+  const n = ranked().length;
+  setStatus(state.q ? `<b>${n}</b> passende Geschichten · Stichwortsuche` : "");
+  render();
+  if (!state.q || !rkey()) return;
+  const my = ++searchSeq;
+  state.busy = true; $("#goBtn").disabled = true;
+  setStatus(`<span class="spin"></span>KI liest alle 40 Geschichten auf „${esc(state.q)}“ …`);
+  try {
+    const { sc, why } = await aiSearch(state.q);
+    if (my !== searchSeq) return;
+    const loc = state.scores || {};
+    const merged = {};
+    for (const s of ST) merged[s.id] = Math.min(1, (sc[s.id] ?? 0) * .82 + (loc[s.id] ?? 0) * .18);
+    state.scores = merged; state.reasons = why; state.ai = true;
+    setStatus(`<b>${ranked().length}</b> passende Geschichten · KI-Suche`);
+  } catch (e) {
+    setStatus(`Stichwortsuche aktiv. KI-Suche nicht möglich: ${esc(e.message)}`);
+  } finally {
+    if (my === searchSeq) { state.busy = false; $("#goBtn").disabled = false; render(); }
+  }
+}
+function setStatus(h){ $("#status").innerHTML = h; }
+
+/* ---------------- render: generator ---------------- */
+function card(s){
+  const sc = state.scores?.[s.id];
+  const sel = state.sel.includes(s.id);
+  return `<div class="card ${sel?"sel":""}" data-open="${s.id}">
+    <div class="ph" style="background-image:url('img/${s.img}.t.jpg')">
+      <span class="tag ${s.use==="warnung"?"w":""}">${s.use==="warnung" ? "Gegenbeispiel" : esc(MSG[s.msg].short)}</span>
+    </div>
+    <div class="acts">
+      <button class="mini ${sel?"on":""}" data-sel="${s.id}" title="Für den Redebaustein auswählen">${sel?"✓ Baustein":"+ Baustein"}</button>
+    </div>
+    <div class="body">
+      <div class="sn">${esc(s.short)}</div>
+      <div class="hd">${esc(s.head)}</div>
+      ${state.reasons[s.id] ? `<div class="why">${esc(state.reasons[s.id])}</div>` : ""}
+      ${state.scores ? `<div class="meter"><i style="width:${Math.round((sc||0)*100)}%"></i></div>` : ""}
+    </div></div>`;
+}
+function renderGrid(){
+  $("#hero").style.display = state.q ? "none" : "";
+  let h = "";
+  if (state.scores){
+    const list = ranked();
+    h += `<div class="secthead"><h2>Treffer für „${esc(state.q)}“</h2><small>${list.length} von 40 · sortiert nach Passung</small></div>`;
+    h += list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">Keine passende Geschichte gefunden. Versuchen Sie eine andere Formulierung, oder ${rkey() ? "" : "hinterlegen Sie einen KI-Schlüssel für die semantische Suche, oder "}wählen Sie eine Botschaft oben.</div>`;
+  } else {
+    for (const m of D.messages){
+      if (state.msg.size && !state.msg.has(m.id)) continue;
+      const list = ST.filter(s => s.msg === m.id);
+      h += `<div class="grp"><h3><i>0${m.id}</i>${esc(m.name)}</h3><p class="gd">${esc(m.desc)}</p><div class="grid">${list.map(card).join("")}</div></div>`;
+    }
+  }
+  $("#gridWrap").innerHTML = h;
+}
+function picks(){
+  const full = state.opt.fn === "Ganze Rede";
+  if (state.sel.length) return { ids: state.sel, src: "sel" };
+  const top = state.scores ? ranked().slice(0, full ? 5 : state.opt.fn === "Meta-Story" ? 3 : 2).map(s => s.id) : [];
+  if (top.length) return { ids: top, src: "search" };
+  if (full) return { ids: DEFAULT_FULL, src: "default" };
+  return { ids: [], src: "none" };
+}
+function renderComposer(){
+  const o = state.opt, p = picks(), full = o.fn === "Ganze Rede";
+  const srcLbl = { search: "(Vorschlag aus der Suche)", default: "(Standardauswahl, änderbar mit „+ Baustein“)" }[p.src] || "";
+  const seg = (k, arr) => `<div class="seg">${arr.map(([v,l]) => `<button data-opt="${k}" data-val="${v}" class="${String(o[k])===String(v)?"on":""}">${l}</button>`).join("")}</div>`;
+  let h = `<h2>Story-Generator</h2>
+    <p class="sub">Formuliert aus den gewählten Geschichten einen sprechbaren Redebaustein, nach den Leitplanken: Stabilisierung, keine Vision, nur belegte Fakten.</p>
+    <div class="fld"><label>Geschichten ${srcLbl}</label><div class="picked">
+      ${p.ids.length ? p.ids.map(id => `<div class="pk ${p.src!=="sel"?"auto":""}"><img src="img/${BY[id].img}.t.jpg" alt=""><span>${esc(BY[id].short)}</span>${p.src!=="sel"?"":`<button data-sel="${id}" title="Entfernen">×</button>`}</div>`).join("") : `<div class="hint" style="margin:0">Suchen Sie oben, oder wählen Sie Geschichten mit „+ Baustein“ (bis zu 8).</div>`}
+    </div></div>
+    <div class="fld"><label>Funktion in der Rede</label>${seg("fn", [["Einstieg","Einstieg"],["Übergang","Übergang"],["Schluss","Schluss"],["Meta-Story","Meta-Story"]])}
+      <button class="fullbtn ${full?"on":""}" data-opt="fn" data-val="Ganze Rede">★ Ganze Rede generieren</button></div>
+    <div class="fld"><label>Länge</label>${seg("len", full ? [[300,"5 Min."],[600,"10 Min."],[900,"15 Min."],[1200,"20 Min."]] : [[30,"30 Sek."],[60,"1 Min."],[120,"2 Min."],[180,"3 Min."]])}
+      <div class="custom"><span>Eigene Länge</span><input type="number" id="lenMin" min="0.5" max="60" step="0.5" value="${+(o.len/60).toFixed(2)}"><span>Min.</span><em id="lenInfo">≈ ${Math.round(o.len/60*WPM)} Wörter</em></div></div>
+    <div class="fld"><label>Ton</label>${seg("ton", [["sachlich","Sachlich"],["persönlich","Persönlich"],["Augenzwinkern","Augenzwinkern"],["ceo","CEO-Ton"]])}
+      ${o.ton === "ceo" ? `<div class="hint" style="margin:6px 0 0">Sprechstil des CEO, abgeleitet aus seinem Interview im INDUSTRIEMAGAZIN (3.11.2026): nüchtern, differenziert, keine Entwarnung ohne Grundlage, Überzeugung in kurzen Sätzen.</div>` : ""}</div>
+    <div class="fld"><label>Eigener Stil (optional, ergänzt den Ton)</label><input class="note" id="styleIn" placeholder="z.B. kürzere Sätze, leiser Einstieg, ein Satz Dank an die Lehrlinge" value="${esc(state.style)}"></div>
+    <div class="fld"><label>Eigene Vorgabe (optional)</label><textarea class="note" id="note" placeholder="z.B. „Den Dank an die Teams in der Messtechnik einbauen“">${esc(state.note)}</textarea></div>
+    <button class="big" id="genBtn" ${(!p.ids.length || state.genBusy) ? "disabled" : ""}>${state.genBusy ? '<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>' + esc(state.genStep || "Formuliert …") : full ? "Ganze Rede generieren" : "Redebaustein formulieren"}</button>
+    <div class="hint">Die Länge wird nach dem Schreiben nachgezählt (${WPM} Wörter pro Minute) und, falls nötig, automatisch angepasst.${full ? " Eine ganze Rede braucht ca. 1 bis 3 Minuten." : ""}</div>
+    ${key() ? "" : `<div class="hint">Für das Formulieren wird ein KI-Schlüssel benötigt, OpenAI oder Google (Zahnrad oben rechts). Die vorformulierten Redefassungen jeder Geschichte sind ohne Schlüssel verfügbar.</div>`}
+    ${state.genErr ? `<div class="err">${esc(state.genErr)}</div>` : ""}`;
+  if (state.out) h += `<div class="out">${bausteinHTML(state.out)}<div class="row"><button class="ghost" data-copyout>Kopieren</button><button class="ghost" id="regen">Neu formulieren</button><button class="big" data-pdfout style="width:auto;padding:8px 14px">Als PDF</button><button class="big" data-edout style="width:auto;padding:8px 14px;background:var(--red);border-color:var(--red)">Im Rede-Editor bearbeiten</button></div></div>`;
+  $("#composer").innerHTML = h;
+}
+function bausteinHTML(b){
+  const body = b.teile ? b.teile.map(t => `<h5>${esc(t.ueberschrift)}</h5>${paras(t.text)}`).join("") : paras(b.text);
+  const full = b.teile ? b.teile.map(t => t.text).join(" ") : b.text;
+  return `<h4>${esc(b.titel || "Redebaustein")}</h4>
+    <div class="meta">${esc(b.fn || "")} · ${fmtSec(secs(full))} · ${wc(full)} Wörter${b.target ? ` (Ziel ${b.target})` : ""} · ${esc((b.ids||[]).map(i => BY[i]?.short).join(", "))}</div>
+    <div class="speech">${body}</div>
+    ${b.regie ? `<div class="regie"><b>Vortrag:</b> ${esc(b.regie)}</div>` : ""}
+    ${b.pruefhinweise?.length ? `<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-top:10px">Vor der Rede prüfen</div><ul class="pruef">${b.pruefhinweise.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}`;
+}
+const bausteinText = b => (b.titel ? b.titel + "\n\n" : "") + (b.teile ? b.teile.map(t => t.ueberschrift.toUpperCase() + "\n" + t.text).join("\n\n") : b.text) + (b.pruefhinweise?.length ? "\n\nVOR DER REDE PRÜFEN:\n- " + b.pruefhinweise.join("\n- ") : "");
+
+async function generate(){
+  if (!key()){ openSettings(); return; }
+  const ids = picks().ids; if (!ids.length) return;
+  state.genBusy = true; state.genErr = ""; renderComposer();
+  try {
+    const r = await aiWrite(ids, step => { state.genStep = step; renderComposer(); });
+    state.out = { ...r, ids: [...ids], fn: state.opt.fn, q: state.q, date: new Date().toISOString() };
+    SS("out", state.out);
+  } catch (e) { state.genErr = "Formulieren nicht möglich: " + e.message; }
+  state.genBusy = false; renderComposer();
+  $("#composer").scrollTop = 1e6;
+}
+
+/* ---------------- svg helpers ---------------- */
+const BWF = `<filter id="bw"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.6" intercept="-.35"/><feFuncG type="linear" slope="1.6" intercept="-.35"/><feFuncB type="linear" slope="1.6" intercept="-.35"/></feComponentTransfer></filter>`;
+const R0 = 62, RB = 96, NS = 6, SPAN = 360 / NS;
+const pol = (a, r) => [Math.cos((a - 90) * Math.PI / 180) * r, Math.sin((a - 90) * Math.PI / 180) * r];
+function arcPath(a0, a1, r0, r1){
+  const [x0,y0] = pol(a0,r1), [x1,y1] = pol(a1,r1), [x2,y2] = pol(a1,r0), [x3,y3] = pol(a0,r0);
+  const lg = a1 - a0 > 180 ? 1 : 0;
+  return `M${x0},${y0} A${r1},${r1} 0 ${lg} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${lg} 0 ${x3},${y3}Z`;
+}
+function sidePanel(sel, title, intro){
+  const q = !!state.scores;
+  const list = q ? ranked() : [];
+  let h = `<h2>${title}</h2><p>${intro}</p>`;
+  if (!q){
+    h += `<div class="legend">${D.messages.map(m => `<div><i>0${m.id}</i>${esc(m.name)} <span style="color:var(--ink3);margin-left:auto">${ST.filter(s=>s.msg===m.id).length}</span></div>`).join("")}</div>`;
+    h += `<p style="margin-top:8px"><b>Tipp:</b> Suchen Sie z.B. nach „Fehlerkultur“, „Dank“, „keine Termine versprechen“ oder „unsere Ingenieurssprache“.</p>`;
+  } else {
+    h += `<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:6px 0 8px">${list.length} Treffer für „${esc(state.q)}“</div>`;
+    h += `<div class="hits">${list.map(s => `<div class="hit" data-open="${s.id}"><img src="img/${s.img}.t.jpg" alt=""><div><b>${esc(s.short)}</b><small>${esc(state.reasons[s.id] || s.head)}</small></div><em>${Math.round((state.scores[s.id]||0)*100)}</em></div>`).join("")}</div>`;
+  }
+  $(sel).innerHTML = h;
+}
+
+/* ---------------- render: mind map ---------------- */
+const MPOS = {}, MMSG = {};
+(function layoutMind(){
+  const order = []; D.messages.forEach(m => ST.filter(s => s.msg === m.id).forEach(s => order.push(s)));
+  const N = order.length, gap = 1.2, total = N + gap * NS;
+  let k = 0, prev = null;
+  order.forEach(s => { if (prev !== null && s.msg !== prev) k += gap; MPOS[s.id] = { a: (k / total) * 360 + 4, s }; prev = s.msg; k++; });
+  D.messages.forEach(m => { const as = ST.filter(s => s.msg === m.id).map(s => MPOS[s.id].a); MMSG[m.id] = (Math.min(...as) + Math.max(...as)) / 2; });
+})();
+const RM = 250, RL = 470;
+function renderMind(){
+  const svg = $("#mindSvg");
+  const q = !!state.scores;
+  const hitMsg = new Set(ST.filter(s => (!q || (state.scores[s.id] ?? 0) >= THRESH) && passMsg(s)).map(s => s.msg));
+  let h = `<defs>${BWF}${ST.map(s => `<clipPath id="mc-${s.id}"><circle r="21"/></clipPath>`).join("")}</defs><g id="mindLinks">`;
+  for (const [a, b] of PAIRS){
+    const [x1,y1] = pol(MPOS[a].a, RL - 26), [x2,y2] = pol(MPOS[b].a, RL - 26);
+    h += `<path class="xl" data-a="${a}" data-b="${b}" d="M${x1},${y1} Q0,0 ${x2},${y2}" fill="none" stroke="#2626d9" stroke-width="1.2" opacity="${state.links ? .13 : 0}"/>`;
+  }
+  h += `</g>`;
+  for (const m of D.messages){
+    const on = (!q || hitMsg.has(m.id)) && (!state.msg.size || state.msg.has(m.id));
+    const [mx, my] = pol(MMSG[m.id], RM);
+    h += `<path d="M0,0 Q${mx*.5},${my*.5 - 0} ${mx},${my}" stroke="#121212" stroke-width="${on?2.2:1}" fill="none" opacity="${on?.85:.15}"/>`;
+    for (const s of ST.filter(s => s.msg === m.id)){
+      const [lx, ly] = pol(MPOS[s.id].a, RL - 24), [cx, cy] = pol(MPOS[s.id].a, RM + 90);
+      const hit = (!q || (state.scores[s.id] ?? 0) >= THRESH) && passMsg(s);
+      h += `<path d="M${mx},${my} Q${cx},${cy} ${lx},${ly}" stroke="${hit && q ? "#2626d9" : "#121212"}" stroke-width="${hit && q ? 2 : 1}" fill="none" opacity="${hit ? .55 : .1}"/>`;
+    }
+  }
+  for (const s of ST){
+    const a = MPOS[s.id].a, [x, y] = pol(a, RL);
+    const sc = state.scores?.[s.id] ?? 0, hit = (!q || sc >= THRESH) && passMsg(s);
+    const left = a > 180, rot = left ? a + 90 : a - 90;
+    h += `<g class="dot leaf ${hit ? "" : "faded"}" data-open="${s.id}" data-tip="${s.id}" data-leaf="${s.id}" transform="translate(${x},${y})">
+      <circle r="24" fill="#fff"/><image href="img/${s.img}.t.jpg" x="-21" y="-21" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc-${s.id})" filter="url(#bw)"/>
+      <circle class="rim" r="22.5" fill="none" stroke="${s.use==="warnung" ? "#e5304d" : (q && hit ? "#2626d9" : "#121212")}" stroke-width="${q && hit ? 3 : 1.3}"/>
+      <g transform="rotate(${rot})"><text x="${left ? -34 : 34}" y="5" text-anchor="${left ? "end" : "start"}" font-size="14" font-weight="700" fill="${q && hit ? "#2626d9" : "#121212"}">${esc(s.short)}</text></g>
+    </g>`;
+  }
+  for (const m of D.messages){
+    const on = (!q || hitMsg.has(m.id)) && (!state.msg.size || state.msg.has(m.id));
+    const [mx, my] = pol(MMSG[m.id], RM);
+    const words = m.name.split(" "); const l1 = [], l2 = [];
+    words.forEach(w => ((l1.join(" ").length + w.length < 15 && !l2.length) ? l1 : l2).push(w));
+    h += `<g class="mnode" data-msg="${m.id}" style="cursor:pointer" opacity="${on?1:.3}" transform="translate(${mx},${my})">
+      <rect x="-92" y="-30" width="184" height="60" rx="30" fill="#121212"/>
+      <text y="${l2.length ? -3 : 5}" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="700">${esc(l1.join(" "))}</text>
+      ${l2.length ? `<text y="14" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="700">${esc(l2.join(" "))}</text>` : ""}
+    </g>`;
+  }
+  h += `<circle r="96" fill="#2626d9"/><circle r="120" fill="none" stroke="#2626d9" stroke-opacity=".25" stroke-width="2"/>
+    <text y="-8" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">Stabilisierung</text>
+    <text y="18" text-anchor="middle" fill="#fff" font-size="13" opacity=".85">Wir sind hier.</text>`;
+  svg.innerHTML = h;
+  sidePanel("#mindSide", "Mindmap", "Vom Kern der Rede über die sechs Botschaften zu den Geschichten. Die feinen blauen Bögen verbinden Geschichten, die sich in einer Rede gut ergänzen. Fahren Sie über eine Geschichte, um ihre Partner zu sehen. Ziehen zum Verschieben, Mausrad zum Zoomen.");
+}
+/* mind map pan & zoom */
+const VB0 = [-780, -700, 1560, 1400]; let vb = [...VB0];
+function setVB(){ $("#mindSvg").setAttribute("viewBox", vb.join(" ")); }
+function zoom(f, cx, cy){
+  const nw = Math.max(400, Math.min(3000, vb[2] * f)), nh = nw * vb[3] / vb[2];
+  if (cx === undefined){ cx = vb[0] + vb[2]/2; cy = vb[1] + vb[3]/2; }
+  vb = [cx - (cx - vb[0]) * nw / vb[2], cy - (cy - vb[1]) * nh / vb[3], nw, nh]; setVB();
+}
+(function panzoom(){
+  const svg = $("#mindSvg"); let drag = null;
+  const pt = e => { const r = svg.getBoundingClientRect(); const s = Math.max(vb[2] / r.width, vb[3] / r.height); return [e.clientX, e.clientY, s]; };
+  svg.addEventListener("wheel", e => { e.preventDefault(); const r = svg.getBoundingClientRect(); const s = Math.max(vb[2]/r.width, vb[3]/r.height); const ox = (r.width - vb[2]/s)/2, oy = (r.height - vb[3]/s)/2; zoom(e.deltaY > 0 ? 1.1 : 1/1.1, vb[0] + (e.clientX - r.left - ox) * s, vb[1] + (e.clientY - r.top - oy) * s); }, { passive: false });
+  svg.addEventListener("pointerdown", e => { if (e.target.closest(".dot,.mnode")) return; drag = { p: pt(e), v: [...vb], moved: false }; svg.classList.add("drag"); svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", e => { if (!drag) return; const [x, y, s] = pt(e); vb[0] = drag.v[0] - (x - drag.p[0]) * s; vb[1] = drag.v[1] - (y - drag.p[1]) * s; setVB(); });
+  const end = () => { drag = null; svg.classList.remove("drag"); };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  $("#zin").onclick = () => zoom(1/1.25); $("#zout").onclick = () => zoom(1.25); $("#zreset").onclick = () => { vb = [...VB0]; setVB(); };
+  $("#linkTgl").onclick = e => { state.links = !state.links; e.target.classList.toggle("on", state.links); renderMind(); };
+  svg.addEventListener("mouseover", e => {
+    const l = e.target.closest("[data-leaf]"); if (!l) return; const id = l.dataset.leaf;
+    svg.querySelectorAll(".xl").forEach(p => { const on = p.dataset.a === id || p.dataset.b === id; p.setAttribute("opacity", on ? .85 : (state.links ? .06 : 0)); p.setAttribute("stroke-width", on ? 2.4 : 1.2); });
+  });
+  svg.addEventListener("mouseout", e => { if (!e.target.closest("[data-leaf]")) return; svg.querySelectorAll(".xl").forEach(p => { p.setAttribute("opacity", state.links ? .13 : 0); p.setAttribute("stroke-width", 1.2); }); });
+})();
+
+/* ---------------- PDF export ---------------- */
+/*PDF-START*/
+function buildPdf(D, storyIds, bst, opts = {}){
+  const BY = Object.fromEntries(D.stories.map(s => [s.id, s]));
+  const MSG = Object.fromEntries(D.messages.map(m => [m.id, m]));
+  const base = opts.base || "";
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const paras = t => esc(t).split(/\n\s*\n|\n/).filter(Boolean).map(p => `<p>${p}</p>`).join("");
+  const secs = t => Math.round(String(t).trim().split(/\s+/).length / 130 * 60);
+  const fmt = s => s < 60 ? `${s} Sek.` : `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} Min.`;
+  const two = n => String(n).padStart(2, "0");
+  const now = opts.date || new Date();
+  const date = now.toLocaleDateString("de-AT", { day: "numeric", month: "long", year: "numeric" });
+  const bText = b => b.teile ? b.teile.map(t => t.text).join(" ") : (b.text || "");
+  const items = [
+    ...storyIds.filter(id => BY[id]).map(id => ({ t: "s", s: BY[id], sec: secs(BY[id].rede) })),
+    ...bst.map(b => ({ t: "b", b, sec: secs(bText(b)) })),
+  ];
+  const total = items.reduce((a, i) => a + i.sec, 0);
+  const bgIds = [...new Set([...storyIds, ...bst.flatMap(b => b.ids || [])])].filter(id => BY[id]);
+  const checks = [
+    ...bgIds.filter(id => BY[id].vorsicht).map(id => ({ src: BY[id].short, txt: BY[id].vorsicht })),
+    ...bst.flatMap(b => (b.pruefhinweise || []).map(p => ({ src: b.titel || "Redebaustein", txt: p }))),
+  ];
+  const nS = items.filter(i => i.t === "s").length, nB = items.length - nS;
+
+  const ablauf = items.map((it, i) => `<tr><td class="n">${two(i+1)}</td><td>${it.t === "s" ? esc(it.s.head) : esc(it.b.titel || "Redebaustein")}</td><td class="ty">${it.t === "s" ? esc(it.s.short) : "Redebaustein · " + esc(it.b.fn || "")}</td><td class="d">${fmt(it.sec)}</td></tr>` + (it.t === "b" && it.b.teile ? it.b.teile.map(t => `<tr class="sub"><td></td><td>${esc(t.ueberschrift)}</td><td></td><td class="d">${fmt(secs(t.text))}</td></tr>`).join("") : "")).join("");
+
+  const rede = items.map((it, i) => {
+    if (it.t === "s"){
+      const s = it.s;
+      return `<section class="part"><div class="ph"><span class="no">${two(i+1)}</span><span class="pm">${esc(s.short)} · ${esc(MSG[s.msg].name)} · ≈ ${fmt(it.sec)}</span></div>
+        <h2>${esc(s.head)}</h2><div class="speech">${paras(s.rede)}</div>
+        ${s.vorsicht ? `<div class="note red"><b>Vorsicht:</b> ${esc(s.vorsicht)}</div>` : ""}</section>`;
+    }
+    const b = it.b;
+    const body = b.html ? b.html : b.teile ? b.teile.map(t => `<h4>${esc(t.ueberschrift)}</h4>${paras(t.text)}`).join("") : paras(b.text);
+    const src = (b.ids || []).filter(id => BY[id]).map(id => BY[id].short).join(", ");
+    return `<section class="part"><div class="ph"><span class="no">${two(i+1)}</span><span class="pm">Redebaustein · ${esc(b.fn || "")} · ≈ ${fmt(it.sec)}${src ? " · aus: " + esc(src) : ""}</span></div>
+      <h2>${esc(b.titel || "Redebaustein")}</h2><div class="speech">${body}</div>
+      ${b.regie ? `<div class="note"><b>Vortrag:</b> ${esc(b.regie)}</div>` : ""}</section>`;
+  }).join("");
+
+  const bg = bgIds.map(id => { const s = BY[id]; return `<section class="bg">
+    <img class="bgimg" src="${base}img/${s.img}.jpg" alt="">
+    <div class="kick"><span class="b">0${s.msg} · ${esc(MSG[s.msg].name)}</span><span>${esc(D.rings[s.ring-1])}</span>${s.use === "warnung" ? `<span class="w">Gegenbeispiel</span>` : ""}</div>
+    <h2>${esc(s.head)}</h2>
+    <p class="teaser">${esc(s.teaser)}</p>
+    <div class="cols"><div><h5>Hintergrund</h5>${paras(s.hintergrund)}</div><div><h5>Was das für AVL bedeuten könnte</h5>${paras(s.avl)}<h5 style="margin-top:5mm">Einsatz in der Rede</h5><p>${esc(s.einsatz)}</p></div></div>
+    ${s.vorsicht ? `<div class="note red"><b>Vorsicht / prüfen:</b> ${esc(s.vorsicht)}</div>` : ""}
+    <div class="src"><b>Quelle:</b> ${esc(s.quelle)}${s.bild ? `<br><b>Bild:</b> ${esc(s.bild)}` : ""}</div>
+  </section>`; }).join("");
+
+  const fname = "Redemanuskript-Stabilisierung-" + now.toISOString().slice(0, 10);
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${fname}</title>${opts.baseHref ? `<base href="${opts.baseHref}">` : ""}<style>
+@page{size:A4;margin:20mm 20mm 22mm 22mm;@bottom-left{content:"Bilder der Stabilisierung · Redemanuskript · vertraulich";font:7.5pt "Century Gothic","Futura","Avenir Next",sans-serif;color:#8a8a86;letter-spacing:.06em}@bottom-right{content:counter(page);font:8pt "Century Gothic","Futura","Avenir Next",sans-serif;color:#8a8a86}}
+@page:first{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0}
+body{font-family:"Century Gothic","Futura","Avenir Next","Avenir","Segoe UI",sans-serif;color:#121212;font-size:10pt;line-height:1.5}
+.blue{color:#2626d9}
+.cover{height:297mm;width:210mm;padding:22mm 22mm 20mm;display:flex;flex-direction:column;page-break-after:always;position:relative;overflow:hidden}
+.cover .top{display:flex;justify-content:space-between;font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#8a8a86}
+.cover .kick{margin-top:38mm;font-size:9pt;letter-spacing:.2em;text-transform:uppercase;color:#e5304d;font-weight:700}
+.cover h1{font-size:46pt;line-height:1;margin:5mm 0 6mm;color:#2626d9;letter-spacing:-.02em}
+.cover .lead{font-size:13pt;line-height:1.45;max-width:130mm;margin:0}
+.cover .stats{display:flex;gap:12mm;margin-top:12mm;padding-top:6mm;border-top:1px solid #121212}
+.cover .stats div{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:#8a8a86}
+.cover .stats b{display:block;font-size:22pt;letter-spacing:0;color:#121212;text-transform:none;margin-bottom:1mm}
+.cover svg{position:absolute;left:14mm;right:14mm;bottom:40mm;width:182mm}
+.cover .rules{position:absolute;left:22mm;right:22mm;bottom:18mm;display:flex;justify-content:space-between;gap:6mm;font-size:8.5pt;font-weight:700}
+.cover .rules span{color:#e5304d;margin-right:2mm}
+h1.sec{font-size:26pt;color:#2626d9;margin:0 0 2mm;letter-spacing:-.01em}
+.secsub{font-size:9.5pt;color:#6a6a66;margin:0 0 9mm;max-width:140mm}
+.secno{font-size:8.5pt;letter-spacing:.2em;text-transform:uppercase;color:#e5304d;font-weight:700;margin-bottom:2mm}
+.newpage{page-break-before:always}
+table{width:100%;border-collapse:collapse;font-size:10pt}
+td{padding:3mm 2mm;border-bottom:1px solid #d6d5cf;vertical-align:top}
+td.n{color:#e5304d;font-weight:700;width:10mm}
+td.ty{color:#6a6a66;font-size:8.5pt;width:52mm}
+td.d{text-align:right;white-space:nowrap;width:22mm}
+tr.tot td{border-bottom:0;border-top:1.5px solid #121212;font-weight:700}
+.part{padding:7mm 0 6mm;border-top:1px solid #d6d5cf}
+.part:first-of-type{border-top:0;padding-top:0}
+.ph{display:flex;align-items:baseline;gap:4mm;margin-bottom:2mm;break-after:avoid}
+.no{font-size:20pt;font-weight:700;color:#e5304d;line-height:1}
+.pm{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#8a8a86}
+.part h2{font-size:16pt;line-height:1.2;color:#2626d9;margin:0 0 4mm;break-after:avoid}
+.speech{font-size:12.5pt;line-height:1.7}
+.speech p{margin:0 0 3.5mm;orphans:3;widows:3}
+.speech h4{font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#e5304d;margin:5mm 0 1.5mm;break-after:avoid}
+.note{font-size:9pt;line-height:1.5;background:#f3f2ee;padding:3mm 4mm;margin-top:3mm;border-left:2px solid #2626d9;break-inside:avoid}
+.note.red{border-left-color:#e5304d}
+.bg{page-break-before:always}
+.bgimg{display:block;width:100%;height:72mm;object-fit:cover;object-position:center 25%;filter:grayscale(1) contrast(1.5) brightness(.92);margin-bottom:6mm}
+.kick{display:flex;flex-wrap:wrap;gap:2mm;margin-bottom:3mm}
+.kick span{font-size:7pt;letter-spacing:.12em;text-transform:uppercase;border:1px solid #d6d5cf;padding:1mm 2mm;color:#4a4a4a}
+.kick .b{border-color:#2626d9;color:#2626d9}.kick .w{border-color:#e5304d;color:#e5304d}
+.bg h2{font-size:21pt;line-height:1.12;color:#2626d9;margin:0 0 4mm;letter-spacing:-.01em}
+.teaser{font-size:11pt;font-weight:700;color:#2626d9;line-height:1.5;margin:0 0 6mm}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:8mm}
+.cols p{margin:0 0 2.5mm;font-size:9.5pt;line-height:1.55}
+h5{font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:#8a8a86;margin:0 0 2mm}
+.src{font-size:7.5pt;color:#8a8a86;margin-top:5mm;line-height:1.5}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:grid;grid-template-columns:7mm 1fr;gap:2mm;padding:3mm 0;border-bottom:1px solid #d6d5cf;break-inside:avoid}
+.chk li::before{content:"";width:4mm;height:4mm;border:1.2px solid #121212;margin-top:.6mm}
+.chk b{display:block;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#e5304d;margin-bottom:.5mm}
+.speech h2{font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#e5304d;margin:5mm 0 1.5mm;break-after:avoid}
+.speech h3{font-size:13pt;color:#2626d9;margin:5mm 0 2mm;break-after:avoid}
+.speech .regie{font-size:9pt;line-height:1.5;background:#f3f2ee;padding:3mm 4mm;border-left:2px solid #2626d9;font-style:italic;break-inside:avoid}
+.speech ul,.speech ol{margin:0 0 3.5mm;padding-left:7mm}
+.speech font[size="2"]{font-size:10pt}.speech font[size="5"]{font-size:15pt}.speech font[size="6"]{font-size:19pt}
+@media screen{
+html{background:#d9d8d3}
+body{width:210mm;margin:64px auto 60px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.main{padding:20mm 20mm 22mm 22mm}
+.newpage{border-top:14px solid #d9d8d3;margin:14mm -20mm 18mm -22mm}
+.bg{border-top:14px solid #d9d8d3;margin:14mm -20mm 0 -22mm;padding:18mm 20mm 0 22mm}
+.tb{position:fixed;top:0;left:0;right:0;height:50px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#2626d9;color:#fff;font-size:12.5px;z-index:9}
+.tb span{opacity:.85}
+.tb button{margin-left:auto;background:#fff;color:#2626d9;border:0;border-radius:4px;padding:9px 18px;font:700 13px inherit;cursor:pointer}
+}
+@media print{.tb{display:none}}
+tr.sub td{font-size:9.5pt;color:#666;padding-top:1.2mm;padding-bottom:1.2mm;border-bottom:0}tr.sub td:nth-child(2){padding-left:6mm}
+</style></head><body>
+<div class="cover">
+  <div class="top"><span>AVL · Führungskräfte-Rede</span><span>${esc(date)}</span></div>
+  <div class="kick">Bilder der Stabilisierung</div>
+  <h1>Redemanuskript</h1>
+  <p class="lead">Ein Signal der Stabilisierung. Keine Vision.<br>Mitten im Tal der Veränderung: Wir sind hier.</p>
+  <div class="stats"><div><b>${nS}</b>Geschichten</div><div><b>${nB}</b>Redebausteine</div><div><b>≈ ${fmt(total)}</b>Sprechzeit</div></div>
+  <svg viewBox="0 0 640 230"><path d="M14 78 C 60 52, 92 50, 128 78 S 168 150, 196 142 S 236 102, 262 112 S 300 196, 336 198 S 392 168, 430 128 S 520 52, 626 34" fill="none" stroke="#121212" stroke-width="2"/><circle cx="336" cy="198" r="22" fill="#5b5bf0" opacity=".2"/><circle cx="336" cy="198" r="10" fill="#2626d9"/><text x="360" y="222" font-size="20" font-weight="700" font-family="Century Gothic,Futura,Avenir Next,sans-serif">Wir sind hier.</text></svg>
+  <div class="rules"><div><span>01</span>Benennen, was ist.</div><div><span>02</span>Zeigen, was gesichert ist.</div><div><span>03</span>Nichts versprechen, was noch nicht trägt.</div></div>
+</div>
+<div class="main">
+<div class="secno">Übersicht</div><h1 class="sec">Ablauf der Rede</h1>
+<p class="secsub">Sprechzeiten geschätzt mit ca. 130 Wörtern pro Minute.</p>
+<table>${ablauf}<tr class="tot"><td></td><td>Gesamt</td><td></td><td class="d">≈ ${fmt(total)}</td></tr></table>
+
+<div class="newpage"></div>
+<div class="secno">Teil I</div><h1 class="sec">Die Rede</h1>
+<p class="secsub">Sprechfassung zum Vortragen. Hinweise zu Vortrag und Vorsicht stehen jeweils darunter.</p>
+${rede}
+
+${bgIds.length ? `<div class="newpage"></div><div class="secno">Teil II</div><h1 class="sec">Hintergrund</h1><p class="secsub">Das von der Geschäftsführung freigegebene Material zu jeder verwendeten Geschichte: Hintergrund, Bezug zu AVL, Quellen und Bildnachweis. ${bgIds.length} Geschichten, jeweils auf einer eigenen Seite.</p>${bg}` : ""}
+
+${checks.length ? `<div class="newpage"></div><div class="secno">Teil III</div><h1 class="sec">Vor der Rede prüfen</h1><p class="secsub">Alle Prüf- und Vorsichtshinweise aus den verwendeten Geschichten und Bausteinen, zum Abhaken.</p><ul class="chk">${checks.map(c => `<li><div><b>${esc(c.src)}</b>${esc(c.txt)}</div></li>`).join("")}</ul>` : ""}
+</div>
+${opts.screen ? `<div class="tb"><b>Redemanuskript</b><span>Im Druckdialog als Ziel <b>„Als PDF sichern“</b> wählen. In Safari zusätzlich „Hintergründe drucken“ aktivieren.</span><button onclick="print()">Drucken / Als PDF sichern</button></div>
+<script>addEventListener("load",()=>{Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>document.fonts?document.fonts.ready:0).then(()=>setTimeout(()=>print(),350))});<\/script>` : ""}
+</body></html>`;
+}
+/*PDF-END*/
+function exportPdf(storyIds = [], bst = []){
+  if (!storyIds.length && !bst.length){ toast("Noch kein Text vorhanden. Erst einen Text generieren oder im Rede-Editor schreiben."); return; }
+  const dir = location.href.replace(/[#?].*$/, "").replace(/[^/]*$/, "");
+  /* own window: formatted on screen, prints reliably in Chrome, Safari, Edge and Firefox */
+  const w = window.open("", "_blank");
+  if (w){
+    w.document.open(); w.document.write(buildPdf(D, storyIds, bst, { screen: true, baseHref: dir })); w.document.close();
+    return;
+  }
+  /* pop-up blocked: print through a hidden frame */
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+  document.body.appendChild(f);
+  toast("PDF wird vorbereitet …");
+  f.onload = async () => {
+    const d = f.contentDocument;
+    await Promise.all([...d.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    if (d.fonts?.ready) await d.fonts.ready;
+    const old = document.title; document.title = d.title;
+    const done = () => { document.title = old; f.remove(); };
+    f.contentWindow.addEventListener("afterprint", () => setTimeout(done, 200));
+    setTimeout(() => { if (f.isConnected) done(); }, 120000);
+    f.contentWindow.focus(); f.contentWindow.print();
+  };
+  f.srcdoc = buildPdf(D, storyIds, bst, { baseHref: dir });
+}
+/* ⌘P / Ctrl+P prints the formatted manuscript instead of the app */
+function printJob(){
+  if (state.view === "edit" && edDoc && edHasText()) return () => exportPdf([], [edAsBst()]);
+  if (state.view === "gen" && state.out) return () => exportPdf([], [state.out]);
+  if (state.out) return () => exportPdf([], [state.out]);
+  return null;
+}
+document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "p"){ const j = printJob(); if (j){ e.preventDefault(); e.stopPropagation(); j(); } } }, true);
+
+/* ---------------- Rede-Editor ---------------- */
+const edBody = $("#edBody"), edTitle = $("#edTitle");
+let edDoc = LS("doc");
+const blockHtml = t => String(t || "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("");
+function bToDoc(b){
+  let html = b.teile ? b.teile.map(t => `<h2>${esc(t.ueberschrift)}</h2>${blockHtml(t.text)}`).join("") : blockHtml(b.text);
+  if (b.regie) html += `<p class="regie">Vortrag: ${esc(b.regie)}</p>`;
+  return { title: b.titel || "Rede", html, ids: [...(b.ids || [])], pruef: [...(b.pruefhinweise || [])], target: b.target || 0 };
+}
+function edHasText(){ return !!(edBody.innerText.trim() || edTitle.value.trim()); }
+function edOpenDoc(doc, ask = true){
+  if (ask && edDoc && edHasText() && !confirm("Das aktuelle Dokument im Rede-Editor wird ersetzt. Fortfahren?")) return false;
+  edDoc = { ...doc, updated: Date.now() };
+  edTitle.value = doc.title || ""; edBody.innerHTML = doc.html || "<p><br></p>";
+  edSave(true); edStats();
+  return true;
+}
+function edClean(){
+  const c = edBody.cloneNode(true);
+  c.querySelectorAll('[class=""]').forEach(e => e.removeAttribute("class"));
+  return c.innerHTML;
+}
+function edSave(silent){
+  if (!edDoc) edDoc = { ids: [], pruef: [] };
+  edDoc.title = edTitle.value; edDoc.html = edClean(); edDoc.updated = Date.now();
+  SS("doc", edDoc);
+  $("#edSaved").textContent = "Gespeichert " + new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+}
+let edT;
+const edDirty = () => { $("#edSaved").textContent = "Änderungen …"; clearTimeout(edT); edT = setTimeout(() => { edSave(); }, 600); edStats(); };
+/* blocks that are spoken: paragraphs and list items, not headings or Vortragshinweise */
+function textEls(){
+  return [...edBody.querySelectorAll("p,li,div,blockquote")].filter(el => !el.querySelector("p,li,div,blockquote,ul,ol") && !el.classList.contains("regie") && !el.closest(".regie") && el.innerText.trim());
+}
+function edStats(){
+  const els = textEls();
+  const n = els.reduce((a, el) => a + wc(el.innerText.replace(/(^|\s)\/{1,2}(?=\s|$)/g, " ")), 0);
+  const sec = Math.round(n / WPM * 60);
+  $("#edStat").textContent = `${n.toLocaleString("de-AT")} Wörter`;
+  $("#edTime").textContent = `Sprechzeit ${fmtSec(sec)}` + (edDoc?.target ? ` · Ziel ${fmtSec(Math.round(edDoc.target / WPM * 60)).replace("≈ ", "")}` : "");
+  const src = (edDoc?.ids || []).filter(id => BY[id]).map(id => BY[id].short);
+  $("#edMeta").textContent = [new Date(edDoc?.updated || Date.now()).toLocaleDateString("de-AT", { day: "numeric", month: "long", year: "numeric" }), fmtSec(sec), src.length ? "Geschichten: " + src.join(", ") : ""].filter(Boolean).join("  ·  ");
+}
+function edEnter(){
+  document.documentElement.style.setProperty("--toph", $(".top").offsetHeight + "px");
+  if (!edDoc){
+    if (state.out) edOpenDoc(bToDoc(state.out), false);
+    else edOpenDoc({ title: "", html: "<p><br></p>", ids: [], pruef: [] }, false);
+  } else if (!edBody.innerHTML){ edTitle.value = edDoc.title || ""; edBody.innerHTML = edDoc.html || "<p><br></p>"; }
+  edStats();
+}
+function goView(v){ document.querySelector(`#tabs button[data-v="${v}"]`).click(); }
+function edLoadMenu(){
+  let h = `<div class="lbl">Rede laden</div>`;
+  if (state.out) h += `<button data-edl="out">Zuletzt generierter Text<small>${esc(state.out.titel || "")} · ${esc(state.out.fn || "")} · ${fmtSec(secs(outText(state.out)))}</small></button>`;
+  h += `<div class="sep"></div><button data-edl="new">Leeres Dokument</button>`;
+  $("#edLoadMenu").innerHTML = h;
+}
+function edAsBst(){
+  edSave(true);
+  const els = textEls(), teile = []; let cur = null;
+  for (const el of edBody.querySelectorAll("h2,p,li,div")){
+    if (el.tagName === "H2"){ cur = { ueberschrift: el.innerText.trim(), text: "" }; teile.push(cur); continue; }
+    if (!els.includes(el)) continue;
+    if (!cur){ cur = { ueberschrift: "Einleitung", text: "" }; teile.push(cur); }
+    cur.text += " " + el.innerText.trim();
+  }
+  const text = els.map(el => el.innerText.trim()).join("\n\n");
+  return { titel: edTitle.value.trim() || "Rede", fn: "Redemanuskript", ids: edDoc.ids || [], pruefhinweise: edDoc.pruef || [], html: edClean(), text, teile: teile.filter(t => t.text.trim()).length > 1 ? teile.filter(t => t.text.trim()) : undefined };
+}
+function edWord(){
+  edSave(true);
+  const t = edTitle.value.trim() || "Rede";
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(t)}</title><style>body{font-family:"Century Gothic",Arial,sans-serif;font-size:13pt;line-height:1.6}h1{color:#2626d9;font-size:24pt}h2{color:#e5304d;font-size:10pt;letter-spacing:2pt;text-transform:uppercase;margin-top:18pt}h3{color:#2626d9}.regie{font-size:10pt;color:#555;font-style:italic;border-left:2pt solid #2626d9;padding-left:8pt}</style></head><body><h1>${esc(t)}</h1>${edClean()}</body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿", html], { type: "application/msword" }));
+  a.download = t.replace(/[^\wÄÖÜäöüß -]+/g, "").trim().replace(/\s+/g, "-") + ".doc"; a.click();
+}
+function edBlock(){
+  const sel = getSelection(); if (!sel.rangeCount) return null;
+  let n = sel.anchorNode; if (n?.nodeType === 3) n = n.parentNode;
+  const el = n?.closest?.("p,h2,h3,li,div"); return el && edBody.contains(el) && el !== edBody ? el : null;
+}
+function edSyncToolbar(){
+  const el = edBlock(); if (!el) return;
+  $("#edStyle").value = el.classList.contains("regie") ? "regie" : ({ H2: "h2", H3: "h3" }[el.tagName] || "p");
+  document.querySelectorAll("#ribbon [data-cmd]").forEach(b => { const c = b.dataset.cmd; if (["bold","italic","underline","justifyLeft","justifyCenter","insertUnorderedList","insertOrderedList"].includes(c)) { try { b.classList.toggle("on", document.queryCommandState(c)); } catch {} } });
+}
+document.execCommand("defaultParagraphSeparator", false, "p");
+edBody.addEventListener("input", edDirty);
+edTitle.addEventListener("input", edDirty);
+edBody.addEventListener("paste", e => {
+  e.preventDefault();
+  const t = (e.clipboardData || window.clipboardData).getData("text/plain");
+  const parts = t.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  if (parts.length > 1) document.execCommand("insertHTML", false, parts.map(x => `<p>${esc(x).replace(/\n/g, "<br>")}</p>`).join(""));
+  else document.execCommand("insertText", false, t);
+});
+document.addEventListener("selectionchange", () => { if (state.view === "edit") edSyncToolbar(); });
+$("#ribbon").addEventListener("mousedown", e => { if (e.target.closest("[data-cmd],[data-ins]")) e.preventDefault(); });
+$("#ribbon").addEventListener("click", e => {
+  const b = e.target.closest("[data-cmd],[data-ins]");
+  if (b){
+    if (b.dataset.ins) document.execCommand("insertText", false, b.dataset.ins);
+    else if (b.dataset.cmd === "hilite") document.execCommand("hiliteColor", false, "#fff2a8");
+    else document.execCommand(b.dataset.cmd, false, null);
+    edDirty(); edSyncToolbar(); return;
+  }
+  if (e.target.closest("#edLoadBtn")){ edLoadMenu(); $("#edLoadMenu").classList.toggle("on"); return; }
+  const l = e.target.closest("[data-edl]");
+  if (l){
+    $("#edLoadMenu").classList.remove("on");
+    const k = l.dataset.edl;
+    const doc = k === "out" ? bToDoc(state.out) : { title: "", html: "<p><br></p>", ids: [], pruef: [] };
+    if (edOpenDoc(doc)) toast("Geladen");
+    return;
+  }
+  if (e.target.id === "edPdf"){ exportPdf([], [edAsBst()]); return; }
+  if (e.target.id === "edDoc"){ edWord(); return; }
+});
+document.addEventListener("click", e => { if (!e.target.closest(".dd")) $("#edLoadMenu").classList.remove("on"); });
+$("#edStyle").onchange = e => {
+  const v = e.target.value; edBody.focus();
+  if (v === "regie"){ document.execCommand("formatBlock", false, "p"); const el = edBlock(); el?.classList.add("regie"); }
+  else { document.execCommand("formatBlock", false, v); const el = edBlock(); el?.classList.remove("regie"); }
+  edDirty();
+};
+$("#edSize").onchange = e => { if (e.target.value){ edBody.focus(); document.execCommand("fontSize", false, e.target.value); edDirty(); } e.target.value = ""; };
+edBody.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "s"){ e.preventDefault(); edSave(); toast("Gespeichert"); } });
+
+/* ---------------- drawer ---------------- */
+let curOpen = null;
+function openStory(id){
+  const s = BY[id]; if (!s) return; curOpen = id;
+  const sel = state.sel.includes(id);
+  const idx = ST.indexOf(s), prev = ST[(idx + ST.length - 1) % ST.length], next = ST[(idx + 1) % ST.length];
+  $("#drawer").innerHTML = `
+    <button class="dclose" id="dclose" title="Schließen">×</button>
+    <div class="dh" style="background-image:url('img/${s.img}.jpg')"></div>
+    <div class="db">
+      <h2 style="font-size:clamp(28px,3.4vw,44px);line-height:1.06;color:var(--blue);margin:-70px 0 18px;position:relative;letter-spacing:-.015em">${esc(s.head)}</h2>
+      <div class="kick"><span class="b">0${s.msg} · ${esc(MSG[s.msg].name)}</span><span>${esc(D.rings[s.ring-1])}</span>${s.use==="warnung" ? `<span class="w">Gegenbeispiel</span>` : ""}${s.empfehlung ? `<span>Empfehlung aus dem Deck</span>` : ""}${s.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      <p class="teaser">${esc(s.teaser)}</p>
+      <div class="row" style="margin:-8px 0 22px">
+        <button class="ghost" data-sel="${id}">${sel ? "✓ Im Redebaustein" : "+ Zum Redebaustein"}</button>
+      </div>
+      <div class="box rede"><h5><span>Redefassung · ${fmtSec(secs(s.rede))}</span><button class="ghost" data-copy="${id}" style="padding:4px 10px;font-size:12px">Kopieren</button></h5>${paras(s.rede)}</div>
+      <div class="box"><h5>Einsatz in der Rede</h5><p>${esc(s.einsatz)}</p></div>
+      ${s.vorsicht ? `<div class="box vor"><h5>Vorsicht / prüfen</h5><p>${esc(s.vorsicht)}</p></div>` : ""}
+      <div class="two">
+        <div class="box"><h5>Hintergrund</h5>${paras(s.hintergrund)}</div>
+        <div class="box"><h5>Was das für AVL bedeuten könnte</h5>${paras(s.avl)}</div>
+      </div>
+      ${PARTNER[id] ? `<div class="box"><h5>Passt gut zusammen mit</h5><div class="pairs">${PARTNER[id].map(p => `<button data-open="${p}"><img src="img/${BY[p].img}.t.jpg" alt="">${esc(BY[p].short)}</button>`).join("")}</div></div>` : ""}
+      <div class="src"><b>Quelle:</b> ${esc(s.quelle)}<br>${s.bild ? `<b>Bild:</b> ${esc(s.bild)}` : ""}</div>
+      <div class="dnav"><button class="ghost" data-open="${prev.id}">← ${esc(prev.short)}</button><button class="ghost" data-open="${next.id}">${esc(next.short)} →</button></div>
+    </div>`;
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on");
+  $("#drawer").scrollTop = 0;
+}
+function closeStory(){ curOpen = null; $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); }
+
+/* ---------------- settings ---------------- */
+function setSel(sel, opts, val){ $(sel).innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); if (val && opts.some(o => o[0] === val)) $(sel).value = val; }
+function setRoleModels(role){
+  const p = $(role === "gen" ? "#pGen" : "#pRank").value;
+  setSel(role === "gen" ? "#mGen" : "#mRank", textModels(p, role), p === prov(role) ? modelOf(role) : P.get(`m${role}_${p}`, ""));
+}
+function kmsg(which, txt, cls){ const el = $({ openai: "#kmOpenai", google: "#kmGoogle" }[which]); el.textContent = txt; el.className = cls || ""; }
+function tmpKeys(){ return { openai: $("#kOpenai").value.trim(), google: $("#kGoogle").value.trim() }; }
+function storeKeys(){ const k = tmpKeys(); P.set("key", k.openai); P.set("gkey", k.google); }
+function openSettings(){
+  $("#kOpenai").value = KEYS.openai(); $("#kGoogle").value = KEYS.google();
+  ["openai", "google"].forEach(k => kmsg(k, KEYS[k]() ? "gespeichert" : "", KEYS[k]() ? "ok" : ""));
+  $("#pGen").value = prov("gen"); $("#pRank").value = prov("rank");
+  setRoleModels("gen"); setRoleModels("rank");
+  $("#keyMsg").textContent = "";
+  $("#setModal").classList.add("on"); $("#scrim").classList.add("on");
+}
+function closeSettings(){ $("#setModal").classList.remove("on"); if (!curOpen) $("#scrim").classList.remove("on"); }
+function refreshKeyUI(){ const ok = rkey(); $("#setBtn").classList.toggle("ok", ok || key()); $("#mode").textContent = ok ? "KI-Suche" : "Stichwortsuche"; $("#mode").classList.toggle("ai", ok); }
+
+/* ---------------- misc ---------------- */
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+async function copy(t){ try { await navigator.clipboard.writeText(t); toast("Kopiert"); } catch { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); toast("Kopiert"); } }
+function toggleSel(id){ const i = state.sel.indexOf(id); if (i >= 0) state.sel.splice(i, 1); else { if (state.sel.length >= 8) { toast("Höchstens 8 Geschichten"); return; } state.sel.push(id); } }
+
+function render(){
+  refreshKeyUI();
+  $("#msgChips").innerHTML = `<span class="lbl">Botschaft</span>` + D.messages.map(m => `<button class="chip ${state.msg.has(m.id)?"on":""}" data-msg="${m.id}">${esc(m.name)}</button>`).join("") + (state.msg.size ? `<button class="chip" data-msg="0">alle</button>` : "");
+  if (state.view === "gen"){ renderGrid(); renderComposer(); }
+  if (state.view === "mind") renderMind();
+  if (state.view === "edit") edStats();
+}
+
+const EXAMPLES = ["Ehrlich sagen, dass es noch nicht vorbei ist", "Warum wir nicht alles gleichzeitig ändern", "Dank an die, die im Hintergrund stabilisieren", "Einstieg in unserer Ingenieurssprache", "Keine Termine versprechen", "Fehlerkultur: Probleme dürfen sichtbar sein", "Was uns trägt"];
+$("#exChips").innerHTML = `<span class="lbl">Beispiele</span>` + EXAMPLES.map(e => `<button class="chip ex" data-ex="${esc(e)}">${esc(e)}</button>`).join("");
+
+/* ---------------- events ---------------- */
+$("#sform").addEventListener("submit", e => { e.preventDefault(); runSearch($("#q").value); });
+$("#qclear").onclick = () => { $("#q").value = ""; searchSeq++; state.busy = false; $("#goBtn").disabled = false; runSearch(""); $("#q").focus(); };
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  state.view = b.dataset.v;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + state.view));
+  document.body.classList.toggle("ed", state.view === "edit");
+  if (state.view === "edit") edEnter();
+  render();
+});
+$("#setBtn").onclick = openSettings;
+$("#setClose").onclick = closeSettings;
+$("#pGen").onchange = () => setRoleModels("gen");
+$("#pRank").onchange = () => setRoleModels("rank");
+$("#keySave").onclick = () => {
+  storeKeys();
+  P.set("pgen", $("#pGen").value); P.set("prank", $("#pRank").value);
+  if ($("#mGen").value) P.set("mgen_" + $("#pGen").value, $("#mGen").value);
+  if ($("#mRank").value) P.set("mrank_" + $("#pRank").value, $("#mRank").value);
+  const miss = ["gen", "rank"].filter(r => !aiOn(r));
+  $("#keyMsg").textContent = "Gespeichert." + (miss.length ? " Hinweis: für " + miss.map(r => ({ gen: "Texte", rank: "Suche" }[r])).join(", ") + " fehlt der passende Schlüssel." : "");
+  render();
+};
+$("#setModal").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ktest]"); if (!b) return;
+  const w = b.dataset.ktest, k = tmpKeys()[w];
+  if (!k){ kmsg(w, "Bitte zuerst den Schlüssel eintragen.", "bad"); return; }
+  kmsg(w, "Teste …");
+  try {
+    if (w === "openai"){
+      P.set("key", k);
+      await oai("gpt-5.4-mini", [{ role: "user", content: 'Antworte als JSON {"ok":true}' }], 300).catch(() => oai("gpt-4.1-mini", [{ role: "user", content: 'Antworte als JSON {"ok":true}' }], 300));
+      kmsg(w, "Verbindung funktioniert.", "ok");
+    }
+    if (w === "google"){
+      const j = await gfetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", null, k);
+      const names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
+      SS("gmodels", names); P.set("gkey", k);
+      kmsg(w, `Gemini funktioniert (${names.filter(n => /^gemini/.test(n)).length} Modelle verfügbar).`, "ok");
+      setRoleModels("gen"); setRoleModels("rank");
+    }
+    render();
+  } catch (err) { kmsg(w, "Fehler: " + err.message, "bad"); }
+});
+$("#scrim").onclick = () => { closeSettings(); closeStory(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ closeSettings(); closeStory(); $("#edLoadMenu").classList.remove("on"); }
+  if (curOpen && (e.key === "ArrowRight" || e.key === "ArrowLeft")){ const i = ST.findIndex(s => s.id === curOpen); openStory(ST[(i + (e.key === "ArrowRight" ? 1 : -1) + ST.length) % ST.length].id); }
+  if (e.key === "/" && !document.activeElement.isContentEditable && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA" && state.view !== "edit"){ e.preventDefault(); $("#q").focus(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "note") state.note = e.target.value;
+  if (e.target.id === "styleIn"){ state.style = e.target.value; SS("style", state.style); }
+  if (e.target.id === "lenMin"){ const v = parseFloat(String(e.target.value).replace(",", ".")); if (v > 0 && v <= 60){ state.opt.len = Math.round(v * 60); $("#lenInfo").textContent = `≈ ${Math.round(v * WPM)} Wörter`; document.querySelectorAll('#composer [data-opt="len"]').forEach(x => x.classList.toggle("on", +x.dataset.val === state.opt.len)); } }
+});
+document.addEventListener("click", e => {
+  const t = e.target;
+  let b;
+  if ((b = t.closest("[data-ex]"))){ $("#q").value = b.dataset.ex; runSearch(b.dataset.ex); return; }
+  if ((b = t.closest("[data-msg]")) && !t.closest(".drawer")){
+    const m = +b.dataset.msg;
+    if (!m) state.msg.clear(); else state.msg.has(m) ? state.msg.delete(m) : state.msg.add(m);
+    render(); return;
+  }
+  if ((b = t.closest("[data-sel]"))){ e.stopPropagation(); toggleSel(b.dataset.sel); render(); if (curOpen) openStory(curOpen); return; }
+  if ((b = t.closest("[data-copy]"))){ copy(BY[b.dataset.copy].head + "\n\n" + BY[b.dataset.copy].rede); return; }
+  if (t.closest("[data-copyout]")){ copy(bausteinText(state.out)); return; }
+  if (t.id === "genBtn" || t.id === "regen"){ generate(); return; }
+  if (t.id === "dclose"){ closeStory(); return; }
+  if ((b = t.closest("[data-opt]"))){ const k = b.dataset.opt; state.opt[k] = k === "len" ? +b.dataset.val : b.dataset.val;
+    if (k === "fn"){ if (b.dataset.val === "Ganze Rede" && state.opt.len < 300) state.opt.len = 600; if (b.dataset.val !== "Ganze Rede" && state.opt.len >= 300) state.opt.len = 60; }
+    renderComposer(); return; }
+  if (t.closest("[data-pdfout]")){ if (state.out) exportPdf([], [state.out]); return; }
+  if (t.closest("[data-edout]")){ if (state.out && edOpenDoc(bToDoc(state.out))) goView("edit"); return; }
+  if ((b = t.closest("[data-open]"))){ openStory(b.dataset.open); return; }
+});
+/* tooltip on svg dots */
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const g = e.target.closest?.("[data-tip]");
+  if (!g){ tip.style.opacity = 0; return; }
+  const s = BY[g.dataset.tip];
+  tip.innerHTML = `<b>${esc(s.short)}</b>${esc(s.head)}<br><small>${esc(MSG[s.msg].name)}${state.reasons[s.id] ? " · " + esc(state.reasons[s.id]) : ""}</small>`;
+  tip.style.opacity = 1;
+  tip.style.left = Math.min(innerWidth - 300, e.clientX + 16) + "px";
+  tip.style.top = (e.clientY + 16) + "px";
+});
+
+/* deep links: #mind  ·  #edit  ·  #gen?q=… */
+(function fromHash(){
+  const st = location.hash.match(/^#s=([a-z]+)$/);
+  if (st && BY[st[1]]) { render(); openStory(st[1]); return; }
+  const m = location.hash.match(/^#(gen|mind|edit)(?:\?q=(.*))?$/);
+  if (!m) { render(); return; }
+  document.querySelector(`#tabs button[data-v="${m[1]}"]`).click();
+  if (m[2]) { const q = decodeURIComponent(m[2]); $("#q").value = q; runSearch(q); }
+})();
+})();
+</script>
+</body>
+</html>
