@@ -447,6 +447,8 @@ textarea.note{width:100%;min-height:60px;border:1px solid var(--line);border-rad
 const D = window.AVL_DATA;
 const ST = D.stories;
 const BY = Object.fromEntries(ST.map(s => [s.id, s]));
+/* pictures live in img/; if a host flattened the folder (e.g. GitHub web upload), they sit next to index.html */
+let IMG = "img/";
 const MSG = Object.fromEntries(D.messages.map(m => [m.id, m]));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -690,7 +692,7 @@ function card(s){
   const sc = state.scores?.[s.id];
   const sel = state.sel.includes(s.id);
   return `<div class="card ${sel?"sel":""}" data-open="${s.id}">
-    <div class="ph" style="background-image:url('img/${s.img}.t.jpg')">
+    <div class="ph" style="background-image:url('${IMG}${s.img}.t.jpg')">
       <span class="tag ${s.use==="warnung"?"w":""}">${s.use==="warnung" ? "Gegenbeispiel" : esc(MSG[s.msg].short)}</span>
     </div>
     <div class="acts">
@@ -734,7 +736,7 @@ function renderComposer(){
   let h = `<h2>Story-Generator</h2>
     <p class="sub">Formuliert aus den gewählten Geschichten einen sprechbaren Redebaustein, nach den Leitplanken: Stabilisierung, keine Vision, nur belegte Fakten.</p>
     <div class="fld"><label>Geschichten ${srcLbl}</label><div class="picked">
-      ${p.ids.length ? p.ids.map(id => `<div class="pk ${p.src!=="sel"?"auto":""}"><img src="img/${BY[id].img}.t.jpg" alt=""><span>${esc(BY[id].short)}</span>${p.src!=="sel"?"":`<button data-sel="${id}" title="Entfernen">×</button>`}</div>`).join("") : `<div class="hint" style="margin:0">Suchen Sie oben, oder wählen Sie Geschichten mit „+ Baustein“ (bis zu 8).</div>`}
+      ${p.ids.length ? p.ids.map(id => `<div class="pk ${p.src!=="sel"?"auto":""}"><img src="${IMG}${BY[id].img}.t.jpg" alt=""><span>${esc(BY[id].short)}</span>${p.src!=="sel"?"":`<button data-sel="${id}" title="Entfernen">×</button>`}</div>`).join("") : `<div class="hint" style="margin:0">Suchen Sie oben, oder wählen Sie Geschichten mit „+ Baustein“ (bis zu 8).</div>`}
     </div></div>
     <div class="fld"><label>Funktion in der Rede</label>${seg("fn", [["Einstieg","Einstieg"],["Übergang","Übergang"],["Schluss","Schluss"],["Meta-Story","Meta-Story"]])}
       <button class="fullbtn ${full?"on":""}" data-opt="fn" data-val="Ganze Rede">★ Ganze Rede generieren</button></div>
@@ -793,7 +795,7 @@ function sidePanel(sel, title, intro){
     h += `<p style="margin-top:8px"><b>Tipp:</b> Suchen Sie z.B. nach „Fehlerkultur“, „Dank“, „keine Termine versprechen“ oder „unsere Ingenieurssprache“.</p>`;
   } else {
     h += `<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:6px 0 8px">${list.length} Treffer für „${esc(state.q)}“</div>`;
-    h += `<div class="hits">${list.map(s => `<div class="hit" data-open="${s.id}"><img src="img/${s.img}.t.jpg" alt=""><div><b>${esc(s.short)}</b><small>${esc(state.reasons[s.id] || s.head)}</small></div><em>${Math.round((state.scores[s.id]||0)*100)}</em></div>`).join("")}</div>`;
+    h += `<div class="hits">${list.map(s => `<div class="hit" data-open="${s.id}"><img src="${IMG}${s.img}.t.jpg" alt=""><div><b>${esc(s.short)}</b><small>${esc(state.reasons[s.id] || s.head)}</small></div><em>${Math.round((state.scores[s.id]||0)*100)}</em></div>`).join("")}</div>`;
   }
   $(sel).innerHTML = h;
 }
@@ -833,7 +835,7 @@ function renderMind(){
     const sc = state.scores?.[s.id] ?? 0, hit = (!q || sc >= THRESH) && passMsg(s);
     const left = a > 180, rot = left ? a + 90 : a - 90;
     h += `<g class="dot leaf ${hit ? "" : "faded"}" data-open="${s.id}" data-tip="${s.id}" data-leaf="${s.id}" transform="translate(${x},${y})">
-      <circle r="24" fill="#fff"/><image href="img/${s.img}.t.jpg" x="-21" y="-21" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc-${s.id})" filter="url(#bw)"/>
+      <circle r="24" fill="#fff"/><image href="${IMG}${s.img}.t.jpg" x="-21" y="-21" width="42" height="42" preserveAspectRatio="xMidYMid slice" clip-path="url(#mc-${s.id})" filter="url(#bw)"/>
       <circle class="rim" r="22.5" fill="none" stroke="${s.use==="warnung" ? "#e5304d" : (q && hit ? "#2626d9" : "#121212")}" stroke-width="${q && hit ? 3 : 1.3}"/>
       <g transform="rotate(${rot})"><text x="${left ? -34 : 34}" y="5" text-anchor="${left ? "end" : "start"}" font-size="14" font-weight="700" fill="${q && hit ? "#2626d9" : "#121212"}">${esc(s.short)}</text></g>
     </g>`;
@@ -924,7 +926,7 @@ function buildPdf(D, storyIds, bst, opts = {}){
   }).join("");
 
   const bg = bgIds.map(id => { const s = BY[id]; return `<section class="bg">
-    <img class="bgimg" src="${base}img/${s.img}.jpg" alt="">
+    <img class="bgimg" src="${base}${IMG}${s.img}.jpg" alt="">
     <div class="kick"><span class="b">0${s.msg} · ${esc(MSG[s.msg].name)}</span><span>${esc(D.rings[s.ring-1])}</span>${s.use === "warnung" ? `<span class="w">Gegenbeispiel</span>` : ""}</div>
     <h2>${esc(s.head)}</h2>
     <p class="teaser">${esc(s.teaser)}</p>
@@ -1207,7 +1209,7 @@ function openStory(id){
   const idx = ST.indexOf(s), prev = ST[(idx + ST.length - 1) % ST.length], next = ST[(idx + 1) % ST.length];
   $("#drawer").innerHTML = `
     <button class="dclose" id="dclose" title="Schließen">×</button>
-    <div class="dh" style="background-image:url('img/${s.img}.jpg')"></div>
+    <div class="dh" style="background-image:url('${IMG}${s.img}.jpg')"></div>
     <div class="db">
       <h2 style="font-size:clamp(28px,3.4vw,44px);line-height:1.06;color:var(--blue);margin:-70px 0 18px;position:relative;letter-spacing:-.015em">${esc(s.head)}</h2>
       <div class="kick"><span class="b">0${s.msg} · ${esc(MSG[s.msg].name)}</span><span>${esc(D.rings[s.ring-1])}</span>${s.use==="warnung" ? `<span class="w">Gegenbeispiel</span>` : ""}${s.empfehlung ? `<span>Empfehlung aus dem Deck</span>` : ""}${s.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
@@ -1222,7 +1224,7 @@ function openStory(id){
         <div class="box"><h5>Hintergrund</h5>${paras(s.hintergrund)}</div>
         <div class="box"><h5>Was das für AVL bedeuten könnte</h5>${paras(s.avl)}</div>
       </div>
-      ${PARTNER[id] ? `<div class="box"><h5>Passt gut zusammen mit</h5><div class="pairs">${PARTNER[id].map(p => `<button data-open="${p}"><img src="img/${BY[p].img}.t.jpg" alt="">${esc(BY[p].short)}</button>`).join("")}</div></div>` : ""}
+      ${PARTNER[id] ? `<div class="box"><h5>Passt gut zusammen mit</h5><div class="pairs">${PARTNER[id].map(p => `<button data-open="${p}"><img src="${IMG}${BY[p].img}.t.jpg" alt="">${esc(BY[p].short)}</button>`).join("")}</div></div>` : ""}
       <div class="src"><b>Quelle:</b> ${esc(s.quelle)}<br>${s.bild ? `<b>Bild:</b> ${esc(s.bild)}` : ""}</div>
       <div class="dnav"><button class="ghost" data-open="${prev.id}">← ${esc(prev.short)}</button><button class="ghost" data-open="${next.id}">${esc(next.short)} →</button></div>
     </div>`;
@@ -1358,14 +1360,18 @@ document.addEventListener("mousemove", e => {
 });
 
 /* deep links: #mind  ·  #edit  ·  #gen?q=… */
-(function fromHash(){
+function fromHash(){
   const st = location.hash.match(/^#s=([a-z]+)$/);
   if (st && BY[st[1]]) { render(); openStory(st[1]); return; }
   const m = location.hash.match(/^#(gen|mind|edit)(?:\?q=(.*))?$/);
   if (!m) { render(); return; }
   document.querySelector(`#tabs button[data-v="${m[1]}"]`).click();
   if (m[2]) { const q = decodeURIComponent(m[2]); $("#q").value = q; runSearch(q); }
-})();
+}
+const probe = new Image();
+probe.onload = () => fromHash();
+probe.onerror = () => { IMG = ""; fromHash(); };
+probe.src = IMG + ST[0].img + ".t.jpg";
 })();
 </script>
 </body>
